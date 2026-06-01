@@ -30,6 +30,6 @@ type ImportResult struct {
 	Total     int      `json:"total"`
 	Imported  int      `json:"imported"`
 	Skipped   int      `json:"skipped"`   // duplicates
-	Errors    int      `json:"errors"`
-	ErrorList []string `json:"errors,omitempty"`
+	ErrorCount int      `json:"errorCount"`
+	Errors     []string `json:"errors,omitempty"`
 }
