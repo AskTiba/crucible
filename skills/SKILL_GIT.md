@@ -61,14 +61,14 @@ type(scope): subject (max 72 chars)
 
 ### Scopes
 | Scope | Covers |
-|---|---|
-| `cli` | CLI commands and UI |
+|---|---|---|
+| `cli` | CLI commands and cobra definitions |
 | `db` | Database schema, migrations |
-| `questions` | Question data, seed, import |
-| `services` | Quiz engine, scoring, progress |
+| `questions` | Question data, import pipeline |
+| `quiz` | Quiz engine, scoring, session management |
 | `exam` | Exam simulation mode |
 | `config` | Project config files |
-| `deps` | Dependency updates |
+| `deps` | Dependency updates (go.mod) |
 | `docs` | Documentation files |
 | `session` | Session state files |
 
@@ -108,9 +108,10 @@ git commit -m "chore(session): update state — completed quiz engine unit [2026
 ## Pre-commit checklist (runs automatically via Biome + custom hook)
 
 ```bash
-biome check --write     # lint + format
-bun run test            # all tests pass
-tsc --noEmit            # TypeScript compiles cleanly
+golangci-lint run ./...  # lint + staticcheck
+go vet ./...             # additional static analysis
+go test ./...            # all tests pass
+go build ./...           # compiles cleanly
 ```
 
 ---

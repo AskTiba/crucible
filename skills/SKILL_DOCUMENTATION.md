@@ -1,7 +1,7 @@
 # SKILL: Documentation Standards
-**ID:** SKILL_DOCUMENTATION | **Version:** 1.0.0
+**ID:** SKILL_DOCUMENTATION | **Version:** 1.1.0
 
-> Governs all documentation: code-level (JSDoc), package READMEs,
+> Governs all documentation: code-level (godoc), package READMEs,
 > architectural records, changelogs, and error logs.
 > Applied during Step 6 of every Build Unit.
 
@@ -10,65 +10,69 @@
 ## Documentation hierarchy
 
 ```
-Level 1 — Code (JSDoc)          ← lives in source files
-Level 2 — Package (README.md)   ← lives at project root
-Level 3 — Architecture (ADR)    ← lives in docs/ARCHITECTURE.md
-Level 4 — Progress (PROGRESS)   ← lives in docs/PROGRESS.md
-Level 5 — Errors (ERROR_LOG)    ← lives in docs/ERROR_LOG.md
-Level 6 — Changelog (CHANGELOG) ← lives at project root
+Level 1 — Code (godoc)                ← lives in source files
+Level 2 — Package (README.md)         ← lives at project root
+Level 3 — Architecture (ADR)          ← lives in docs/ARCHITECTURE.md
+Level 4 — Progress (PROGRESS)         ← lives in docs/PROGRESS.md
+Level 5 — Errors (ERROR_LOG)          ← lives in docs/ERROR_LOG.md
+Level 6 — Changelog (CHANGELOG)       ← lives at project root
 ```
 
 ---
 
-## Level 1 — JSDoc standards
+## Level 1 — Godoc standards
 
 ### Required on every exported function
-```typescript
-/**
- * Runs a practice quiz session for the specified domains.
- *
- * Questions are drawn from the database, shuffled using Fisher-Yates,
- * and weighted by exam domain percentage if multiple domains selected.
- *
- * @param options - Quiz configuration (domains, count, difficulty)
- * @param options.domains - Exam domains to include (default: all)
- * @param options.count - Number of questions (default: 20)
- * @param options.difficulty - Difficulty filter (easy, medium, hard)
- *
- * @returns Session results with score and per-domain breakdown
- *
- * @throws {NoQuestionsError} If no published questions match the filters
- * @throws {DatabaseError} If the database connection fails
- *
- * @example
- * const result = await runQuiz({ domains: ['Network Fundamentals'], count: 10 })
- * console.log(result.score) // 80
- */
-export async function runQuiz(options: QuizOptions): Promise<QuizResult>
+```go
+// RunQuiz starts a practice quiz session for the specified domains.
+//
+// Questions are drawn from the database, shuffled using Fisher-Yates,
+// and weighted by exam domain percentage if multiple domains selected.
+//
+// Parameters:
+//   - mode: "practice", "exam", or "review"
+//   - blueprint: "v1.1" or "v2.0"
+//   - domains: exam domains to include (empty = all)
+//   - count: number of questions (1-200)
+//
+// Returns a Session with the question order and initial state.
+//
+// Errors:
+//   - ErrNoQuestions if no published questions match the filters
+//   - ErrInvalidCount if count is outside 1-200
+func (e *Engine) StartSession(mode, blueprint, profile string, domains []string, count int) (*Session, error) {
 ```
 
-### Required on every exported class
-```typescript
-/**
- * Manages a quiz session lifecycle.
- *
- * Handles question ordering, answer recording, timing, and score calculation.
- * Supports pause/resume via serialization of internal state.
- *
- * @example
- * const session = new QuizSession({ mode: 'practice', domains: ['IP Connectivity'] })
- * await session.start()
- * const next = await session.nextQuestion()
- * await session.recordAnswer(questionId, [0])
- * const result = await session.finish()
- */
-export class QuizSession { ... }
+### Required on every exported type
+```go
+// Session manages the lifecycle of a single quiz session.
+//
+// Holds the question order (post-shuffle), current position,
+// answer history, and timing information. Supports pause/resume
+// via serialization of the ResumeState field.
+type Session struct {
+  ID           string
+  Mode         string
+  Questions    []string  // question IDs in display order
+  CurrentIdx   int
+  CorrectCount int
+  // ...
+}
+```
+
+### Required on package-level constants
+```go
+// DefaultQuestionCount is the number of questions in a standard practice session.
+const DefaultQuestionCount = 20
+
+// PassThreshold is the minimum score (out of 100) required to pass.
+const PassThreshold = 82.5
 ```
 
 ### Not required (don't over-document)
-- Private functions (use clear naming instead)
+- Unexported functions (use clear naming instead)
 - Test files (test names are the documentation)
-- Self-explanatory type aliases: `type QuestionId = string`
+- Self-explanatory helpers: `func min(a, b int) int`
 
 ---
 
@@ -83,18 +87,15 @@ Premium CLI quiz game for Cisco certification exam prep.
 
 ## Installation
 
-```bash
-# Download the binary (macOS/Linux/Windows)
+\`\`\`bash
+# Download the latest binary
 curl -L https://github.com/.../cisco-quiz -o /usr/local/bin/cisco-quiz
 chmod +x /usr/local/bin/cisco-quiz
-
-# Or run from source
-bun run src/index.ts
-```
+\`\`\`
 
 ## Usage
 
-```bash
+\`\`\`bash
 # Start a practice quiz
 cisco-quiz quiz
 
@@ -106,21 +107,16 @@ cisco-quiz progress
 
 # Review missed questions
 cisco-quiz review
-```
+\`\`\`
 
-## Configuration
+## Development
 
-| Env Variable | Default | Description |
-|---|---|---|
-| `DB_PATH` | `~/.cisco-quiz/cisco-quiz.db` | Database file location |
-| `EXAM_VERSION` | `v1.1` | Blueprint version to use |
-| `THEME` | `auto` | Color theme (dark, light, auto) |
-| `PASS_THRESHOLD` | `825` | Score needed to pass exam simulation |
-```
-
-## Changelog
-
-See [CHANGELOG.md](../../CHANGELOG.md) for release history.
+\`\`\`bash
+make build          # build for current platform
+make test           # run all tests
+make lint           # golangci-lint
+make build-all      # cross-compile for all platforms
+\`\`\`
 ```
 
 ---
@@ -129,38 +125,29 @@ See [CHANGELOG.md](../../CHANGELOG.md) for release history.
 
 Every significant technical decision is recorded in `docs/ARCHITECTURE.md`.
 
-A decision is "significant" if:
-- It affects the database schema
-- It introduces a new dependency
-- It changes how questions are stored or retrieved
-- It could reasonably have been made differently
-- A future developer might wonder *why* it was done this way
-
 ### ADR format
 ```markdown
-## ADR-001: SQLite with Drizzle ORM
+## ADR-003: Go with modernc.org/sqlite
 
-**Date:** 2026-06-01
+**Date:** 2026-06-02
 **Status:** Accepted
-**Decided by:** Developer + AI (collaborative)
 
 ### Context
-We need a local database that requires zero configuration from end users
-and supports type-safe queries.
+A CLI tool needs embedded storage. Must be zero-config for end users,
+single binary, no runtime dependencies.
 
 ### Decision
-Use SQLite via Drizzle ORM for type-safe queries with Zod-derived schemas.
+Use Go with modernc.org/sqlite (pure Go SQLite implementation, no CGO).
 
 ### Alternatives considered
-- **Raw better-sqlite3:** faster but no type safety, manual migration tracking
-- **Prisma:** heavier, slower cold start, not designed for CLI tools
-- **JSON file storage:** no querying, no indexing, would need full rewrite at scale
+- **Bun + Drizzle:** 94MB binary, 80ms startup — failed binary size budget
+- **Go + mattn/go-sqlite3:** requires CGO toolchain for cross-compile
+- **Node.js + SEA:** 40MB binary, slower startup
 
 ### Consequences
-+ Type safety throughout data layer
-+ Migration path to PostgreSQL if web companion is added
-+ Zero-runtime overhead over raw SQLite
-- One extra dependency
++ 2.5MB binary, 5ms startup
++ Pure Go — compiles anywhere without C toolchain
++ Full SQL support (WAL mode, indexes, Foreign Keys)
 ```
 
 ---
@@ -176,25 +163,3 @@ Use SQLite via Drizzle ORM for type-safe queries with Zod-derived schemas.
 ## Level 6 — CHANGELOG.md
 
 Follows [Keep a Changelog](https://keepachangelog.com) format.
-
-```markdown
-# Changelog
-
-All notable changes to cisco-quiz are documented here.
-
-## [Unreleased]
-
-### Added
-- Quiz engine with domain-weighted randomization
-- CLI framework with quiz, exam, progress commands
-
-### Fixed
-- Nothing yet
-
-## [0.1.0] - 2026-06-20
-
-### Added
-- Project scaffold with Bun + TypeScript + Biome + Vitest
-- Drizzle ORM schema for questions, sessions, answers
-- 700+ seed questions from open-source repos
-```

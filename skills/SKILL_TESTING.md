@@ -1,5 +1,5 @@
 # SKILL: Testing Protocol
-**ID:** SKILL_TESTING | **Version:** 1.0.0
+**ID:** SKILL_TESTING | **Version:** 1.1.0
 
 > Governs all testing standards, patterns, and requirements across the project.
 > Applied during Step 5 of every Build Unit.
@@ -10,7 +10,7 @@
 
 Tests are **specifications, not verifications.** A test written after the code is a confirmation test. Tests written alongside the interface design are specifications that describe the contract the code must honour.
 
-Rule: **write the test structure (describe + it blocks) in Step 3 (DESIGN). Fill in the bodies in Step 5 (TEST).**
+Rule: **write the test structure in Step 3 (DESIGN). Fill in the bodies in Step 5 (TEST).**
 
 ---
 
@@ -18,131 +18,143 @@ Rule: **write the test structure (describe + it blocks) in Step 3 (DESIGN). Fill
 
 | Type | Tool | Scope | Required? |
 |---|---|---|---|
-| Unit | Vitest | Single function/class | Always |
-| Integration | Vitest | Module + its real dependencies | For services |
-| CLI | Vitest + execa | Full command execution | For every command |
+| Unit | `testing` + `testify` | Single function/struct | Always |
+| Integration | `testing` + `testify` | Module + SQLite | For services |
+| CLI | `testing` + `testify` | Full command execution | For every command |
 
 ---
 
 ## File conventions
 
 ```
-src/
-├── services/
-│   └── quiz-engine.ts
-└── __tests__/
-    └── quiz-engine.test.ts       ← unit tests next to source
-
-src/cli/commands/
-├── quiz.ts
-└── __tests__/
-    └── quiz.test.ts              ← CLI integration tests
+internal/
+├── quiz/
+│   ├── engine.go
+│   └── engine_test.go       ← unit tests next to source
+├── quiz/
+│   ├── scoring.go
+│   └── scoring_test.go
+└── cli/
+    ├── quiz_cmd.go
+    └── quiz_cmd_test.go      ← CLI integration tests
 ```
 
 ---
 
 ## Unit test structure
 
-```typescript
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { runQuiz } from '../services/quiz-engine'
-import type { QuizOptions } from '../types'
+```go
+package quiz
 
-describe('runQuiz', () => {
-  beforeEach(() => { vi.clearAllMocks() })
+import (
+  "testing"
+  "github.com/stretchr/testify/assert"
+  "github.com/stretchr/testify/require"
+)
 
-  describe('happy path', () => {
-    it('returns results with correct count', async () => { ... })
-    it('includes per-domain breakdown', async () => { ... })
-    it('respects question count limit', async () => { ... })
-  })
+func TestRunQuiz(t *testing.T) {
+  // Setup: create mock store
+  store := NewMockStore()
 
-  describe('edge cases', () => {
-    it('handles empty domain selection gracefully', async () => { ... })
-    it('handles single question session', async () => { ... })
-    it('handles maximum question count', async () => { ... })
-  })
+  tests := []struct {
+    name    string
+    domain  string
+    count   int
+    wantErr bool
+  }{
+    {name: "valid domain",      domain: "Network Fundamentals", count: 10},
+    {name: "no questions",      domain: "Empty Domain",         count: 10, wantErr: true},
+    {name: "zero count",        domain: "Network Fundamentals", count: 0,  wantErr: true},
+    {name: "over max count",    domain: "Network Fundamentals", count: 500, wantErr: true},
+  }
 
-  describe('error cases', () => {
-    it('throws when no questions found for domain', async () => { ... })
-    it('throws when database connection fails', async () => { ... })
-  })
-})
+  for _, tt := range tests {
+    t.Run(tt.name, func(t *testing.T) {
+      engine := NewEngine(store)
+      session, err := engine.StartSession("practice", "v1.1", "default", []string{tt.domain}, tt.count)
+
+      if tt.wantErr {
+        assert.Error(t, err)
+        return
+      }
+      require.NoError(t, err)
+      assert.Equal(t, tt.count, session.TotalCount)
+      assert.Equal(t, 0, session.CurrentIdx)
+    })
+  }
+}
 ```
 
 ---
 
 ## Coverage requirements
 
-```typescript
-// vitest.config.ts
-coverage: {
-  provider: 'v8',
-  thresholds: {
-    lines: 80,
-    functions: 90,
-    branches: 75,
-    statements: 80,
-  },
-  exclude: [
-    '**/node_modules/**',
-    '**/*.d.ts',
-    '**/index.ts',
-    '**/migrations/**',
-  ]
-}
+```makefile
+# Makefile target
+test-coverage:
+  go test ./... -coverprofile=coverage.out -covermode=count
+  go tool cover -html=coverage.out -o coverage.html
 ```
 
-**Coverage gate is enforced in CI. A PR with coverage below threshold is blocked.**
+**Minimum thresholds:**
+- Lines: 80%
+- Functions: 90%
+- Branches: 75%
+
+**Coverage gate is enforced in CI.**
 
 ---
 
 ## Mocking rules
 
 - **Mock at the boundary.** Mock external I/O (database, file system). Never mock the unit under test.
-- **Use `vi.mock()` for modules,** `vi.fn()` for individual functions.
-- **Reset mocks in `beforeEach`** — shared mock state is a source of flaky tests.
+- **Use interfaces** for mocking — accept `QuestionStore`, pass `sqliteStore` in production, `mockStore` in tests.
 
-```typescript
-// Correct: mock the external boundary
-vi.mock('../db/index', () => ({
-  db: {
-    select: vi.fn().mockReturnValue({ from: vi.fn().mockResolvedValue([]) }),
-  },
-}))
+```go
+// Correct: mock the external boundary via interface
+type QuestionStore interface {
+  GetPublished(blueprint string, domains []string, limit int) ([]Question, error)
+}
 
-// Wrong: mock the unit under test
-vi.mock('../services/quiz-engine', () => ({ runQuiz: vi.fn() }))
+type mockStore struct {
+  questions []Question
+  err       error
+}
+
+func (m *mockStore) GetPublished(blueprint string, domains []string, limit int) ([]Question, error) {
+  return m.questions, m.err
+}
+
+// Wrong: mock the unit under test — this is not a real test
+// (can't be done in Go without monkey-patching, which is a code smell)
 ```
 
 ---
 
 ## Test data management
 
-- Use `factories` for complex test objects — never build them inline
-- Test data lives in `src/__tests__/fixtures/`
-- Use real types from the project — never type test data as `any`
+- Use `testdata/` directory for fixture files (Go convention)
+- Use factory functions for complex structs — never build them inline
+- Use real types from the project — never cast to `interface{}`
 
-```typescript
-// src/__tests__/fixtures/questions.ts
-import type { Question } from '../../types'
-
-export const makeQuestion = (overrides?: Partial<Question>): Question => ({
-  id: 'test_001',
-  text: 'What is the purpose of a default gateway?',
-  type: 'single',
-  choices: [
-    { id: 'a', text: 'To route packets between networks' },
-    { id: 'b', text: 'To assign IP addresses' },
-    { id: 'c', text: 'To resolve domain names' },
-    { id: 'd', text: 'To encrypt traffic' },
-  ],
-  correctIndices: [0],
-  explanation: 'A default gateway routes packets from one network to another.',
-  difficulty: 'easy',
-  domain: 'Network Fundamentals',
-  ...overrides,
-})
+```go
+// internal/quiz/testdata/fixtures.go
+func makeQuestion(overrides ...func(*Question)) Question {
+  q := Question{
+    ID:           "test_001",
+    QuestionText: "What is a default gateway?",
+    QuestionType: "single",
+    Choices:      []Choice{{ID: "a", Text: "Routes between networks"}, {ID: "b", Text: "Assigns IPs"}},
+    CorrectIndices: []int{0},
+    Explanation:  "A default gateway routes packets...",
+    Difficulty:   "easy",
+    Domain:       "Network Fundamentals",
+  }
+  for _, o := range overrides {
+    o(&q)
+  }
+  return q
+}
 ```
 
 ---
@@ -151,16 +163,22 @@ export const makeQuestion = (overrides?: Partial<Question>): Question => ({
 
 ```bash
 # All tests
-bun run test
+go test ./...
 
-# Watch mode (during development)
-bun run test:watch
+# Verbose
+go test ./... -v
 
-# Coverage report
-bun run test:coverage
+# Specific package
+go test ./internal/quiz/...
 
-# Specific test file
-bun run test -- src/__tests__/services/quiz-engine.test.ts
+# Specific test
+go test ./internal/quiz/... -run TestCalculateScore
+
+# Coverage
+go test ./... -coverprofile=coverage.out
+
+# Race detection
+go test ./... -race
 ```
 
 ---
@@ -174,4 +192,4 @@ A failing test is **always** one of these situations:
 3. **The interface contract changed** → go back to DESIGN, update interface, update all consumers
 4. **The test depends on a flaky external resource** → mock the boundary properly
 
-**Never delete a failing test. Never `.skip()` a failing test without a linked issue.**
+**Never delete a failing test. Never use `t.Skip()` without a linked issue.**

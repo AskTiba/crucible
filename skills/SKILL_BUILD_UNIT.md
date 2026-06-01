@@ -53,17 +53,12 @@ Define the public interface before writing the implementation.
 - Write the test file structure (describe blocks, it/test names — no bodies yet)
 - Get confirmation or feedback before Step 4
 
-```typescript
+```go
 // DESIGN PHASE — signatures only, no implementation
 
-/**
- * Runs a quiz session for the given domains.
- * @param options - Domain selections, question count, difficulty filter
- * @returns Session results with score and per-domain breakdown
- */
-export async function runQuiz(
-  options: QuizOptions,
-): Promise<QuizResult>
+// RunQuiz starts a practice quiz session for the given domains.
+// Returns session results with score and per-domain breakdown.
+func (e *Engine) StartSession(mode, blueprint string, domains []string, count int) (*Session, error)
 ```
 
 ### Step 4 — IMPLEMENT
@@ -83,8 +78,14 @@ Required minimum:
 - All tests must pass before Step 6
 
 ```bash
-bun run test
-bun run test:coverage
+# Run all tests
+go test ./...
+
+# With coverage
+go test ./... -coverprofile=coverage.out
+
+# Specific package
+go test ./internal/quiz/...
 ```
 
 Coverage gate: 80% minimum. Functions: 90% minimum.

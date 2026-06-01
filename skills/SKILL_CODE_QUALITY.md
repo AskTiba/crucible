@@ -1,5 +1,5 @@
 # SKILL: Code Quality Standards
-**ID:** SKILL_CODE_QUALITY | **Version:** 1.0.0
+**ID:** SKILL_CODE_QUALITY | **Version:** 1.1.0
 
 > Governs code organization, naming, patterns, and the self-review checklist.
 > Applied during Steps 4 and 7 of every Build Unit.
@@ -12,12 +12,12 @@
 A file does exactly one thing. Name it after that one thing.
 
 ```
-✓ quiz-engine.ts          — runs quiz sessions
-✓ scoring.ts              — calculates scores
-✓ progress.ts             — tracks user progress
+✓ engine.go           — runs quiz sessions
+✓ scoring.go          — calculates scores
+✓ session.go          — manages session lifecycle
 
-✗ utils.ts                — contains "everything else"
-✗ helpers.ts              — a grab-bag of unrelated functions
+✗ utils.go            — contains "everything else"
+✗ helpers.go          — a grab-bag of unrelated functions
 ```
 
 ### File length limits
@@ -31,14 +31,14 @@ A file does exactly one thing. Name it after that one thing.
 
 ### Folder structure mirrors domain, not file type
 ```
-✓ src/
-    services/quiz-engine.ts       ← grouped by domain (quiz)
-    services/scoring.ts
-    cli/commands/quiz.ts
-    cli/commands/exam.ts
+✓ internal/
+    quiz/engine.go          ← grouped by domain (quiz)
+    quiz/scoring.go
+    cli/root.go
+    cli/quiz_cmd.go
 
-✗ src/
-    controllers/                  ← grouped by file type (MVC anti-pattern)
+✗ internal/
+    controllers/            ← grouped by file type (anti-pattern)
     models/
     helpers/
     utils/
@@ -50,84 +50,133 @@ A file does exactly one thing. Name it after that one thing.
 
 | Category | Convention | Example |
 |---|---|---|
-| Files | `kebab-case` | `quiz-engine.ts` |
-| Directories | `kebab-case` | `cli/commands/` |
-| Functions | `camelCase` | `runQuiz()` |
+| Files | `snake_case.go` | `quiz_engine.go` |
+| Directories | `lowercase` | `internal/quiz/` |
+| Exported functions | `PascalCase` | `RunQuiz()` |
+| Unexported functions | `camelCase` | `loadQuestions()` |
 | Variables | `camelCase` | `questionCount` |
-| Constants | `SCREAMING_SNAKE_CASE` | `DEFAULT_QUESTION_COUNT` |
-| Types/interfaces | `PascalCase` | `QuizOptions` |
-| Zod schemas | `camelCase` + `Schema` suffix | `quizSessionSchema` |
+| Constants | `PascalCase` | `DefaultQuestionCount` |
+| Types/structs | `PascalCase` | `QuizOptions` |
+| Interfaces | `PascalCase` + `er` suffix | `QuestionStorer` |
 | DB columns | `snake_case` | `question_text` |
-| Error classes | `PascalCase` + `Error` suffix | `QuestionNotFoundError` |
-| Boolean variables | `is/has/can/should` prefix | `isCorrect`, `hasAnswered` |
+| Error vars | `Err` prefix | `ErrQuestionNotFound` |
+| Boolean returns | `is/has/can` prefix | `isCorrect()`, `hasMore()` |
 
 ---
 
-## TypeScript patterns
+## Go patterns
 
-### Always derive types from Zod schemas
-```typescript
-import { z } from 'zod'
+### Use sentinel errors over exception-like types
+```go
+var (
+  ErrQuestionNotFound = errors.New("question not found")
+  ErrSessionComplete  = errors.New("session already complete")
+  ErrNoQuestions      = errors.New("no questions match filters")
+)
 
-export const quizSessionSchema = z.object({
-  id: z.string().cuid2(),
-  mode: z.enum(['practice', 'exam', 'review']),
-  score: z.number().min(0).max(100),
-  durationSeconds: z.number().int(),
-  startedAt: z.date(),
-  completedAt: z.date().nullable(),
-})
-
-export type QuizSession = z.infer<typeof quizSessionSchema>
+// Usage
+func AnswerQuestion(id string, selected []int) error {
+  if !session.Has(id) {
+    return fmt.Errorf("%w: %s", ErrQuestionNotFound, id)
+  }
+  return nil
+}
 ```
 
-### Domain-specific error classes
-```typescript
-export class QuestionNotFoundError extends Error {
-  constructor(
-    message: string,
-    public readonly questionId: string,
-    public readonly cause?: unknown,
-  ) {
-    super(message)
-    this.name = 'QuestionNotFoundError'
+### Guard clauses early, return early
+```go
+func (e *Engine) StartSession(mode string, count int) (*Session, error) {
+  if count < 1 || count > 200 {
+    return nil, fmt.Errorf("count must be 1-200, got %d", count)
+  }
+
+  questions, err := e.loadQuestions()
+  if err != nil {
+    return nil, fmt.Errorf("load questions: %w", err)
+  }
+
+  if len(questions) == 0 {
+    return nil, ErrNoQuestions
+  }
+
+  return e.buildSession(mode, questions), nil
+}
+```
+
+### Accept interfaces, return structs
+```go
+// Accept interface for testability
+type QuestionStore interface {
+  GetPublished(blueprint string, domains []string, limit int) ([]Question, error)
+}
+
+// Return concrete struct
+func NewEngine(store QuestionStore) *Engine {
+  return &Engine{store: store}
+}
+```
+
+### Never swallow errors
+```go
+// Correct
+line, err := reader.ReadString('\n')
+if err != nil {
+  return "", fmt.Errorf("read input: %w", err)
+}
+
+// Wrong — silent discard
+line, _ := reader.ReadString('\n')
+```
+
+### Use table-driven tests
+```go
+func TestCalculateScore(t *testing.T) {
+  tests := []struct {
+    name    string
+    correct int
+    total   int
+    want    float64
+    wantErr bool
+  }{
+    {name: "perfect score", correct: 10, total: 10, want: 100.0},
+    {name: "half score",    correct: 5,  total: 10, want: 50.0},
+    {name: "zero total",    correct: 0,  total: 0,  wantErr: true},
+  }
+  for _, tt := range tests {
+    t.Run(tt.name, func(t *testing.T) {
+      got, err := CalculateScore(tt.correct, tt.total)
+      if tt.wantErr && err == nil {
+        t.Error("expected error, got nil")
+      }
+      if !tt.wantErr && got != tt.want {
+        t.Errorf("got %f, want %f", got, tt.want)
+      }
+    })
   }
 }
 ```
 
-### Async/await always — never raw .then()
-```typescript
-const questions = await loadQuestions(domain)
-```
-
-### Guard clauses over nested conditionals
-```typescript
-async function answerQuestion(questionId: string, selected: number[]): Promise<void> {
-  const question = await getQuestion(questionId)
-  if (!question) throw new QuestionNotFoundError(questionId)
-
-  const alreadyAnswered = session.has(questionId)
-  if (alreadyAnswered) throw new QuestionAlreadyAnsweredError(questionId)
-
-  await recordAnswer(questionId, selected)
-}
-```
-
 ---
 
-## Import organization (enforced by Biome)
+## Import organization (enforced by goimports)
 
-```typescript
-// 1. Node built-ins
-import { randomBytes } from 'node:crypto'
+```go
+// 1. Standard library
+import (
+  "database/sql"
+  "errors"
+  "fmt"
+)
 
 // 2. External packages
-import { Command } from 'commander'
-import { z } from 'zod'
+import (
+  "github.com/spf13/cobra"
+)
 
-// 3. Internal modules (relative)
-import { db } from '../db/index'
-import type { QuizOptions } from '../types'
+// 3. Internal packages
+import (
+  "github.com/yourusername/cisco-quiz/internal/db"
+)
 ```
 
 ---
@@ -135,34 +184,39 @@ import type { QuizOptions } from '../types'
 ## Self-review checklist (Step 7)
 
 ```
-TYPESCRIPT
-[ ] strict mode passes — no type errors (tsc --noEmit)
-[ ] no `any` — use unknown + narrowing or generics
-[ ] all exported functions have explicit return types
-[ ] all types derived from Zod schemas where applicable
+GO
+[ ] compiles cleanly — `go build ./...`
+[ ] no exported symbols without doc comments
+[ ] all errors handled (not discarded with `_`)
+[ ] all functions ≤ 40 lines
+[ ] all files ≤ 300 lines
 
 STRUCTURE
 [ ] each file has exactly one concern
-[ ] no file exceeds 300 lines
-[ ] no function exceeds 40 lines
 [ ] folder structure mirrors domain, not file type
+[ ] no package cycled imports
 
 NAMING
-[ ] files: kebab-case
-[ ] functions: camelCase with intention-revealing names
-[ ] booleans: is/has/can/should prefix
-[ ] error classes: extend Error, name set in constructor
+[ ] exported = PascalCase, unexported = camelCase
+[ ] files = snake_case.go
+[ ] boolean returns = is/has/can prefix
+[ ] error vars = Err prefix
 
 PATTERNS
-[ ] async/await throughout — no raw .then()
-[ ] guard clauses over nested conditionals
-[ ] domain-specific error classes
-[ ] no console.log in production code (use logger)
+[ ] sentinel errors over exception types
+[ ] guard clauses early, return early
+[ ] no discarding errors with `_`
+[ ] no panics in production code
 [ ] no hardcoded config values
 
+IMPORTS
+[ ] goimports formatting enforced
+[ ] no unused imports
+[ ] no package cycles
+
 QUALITY
-[ ] all tests pass
+[ ] all tests pass (`go test ./...`)
 [ ] no commented-out code
 [ ] all TODOs have issue references
-[ ] JSDoc complete on all exported functions
+[ ] godoc complete on all exported symbols
 ```
