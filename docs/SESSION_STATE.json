@@ -1,0 +1,47 @@
+{
+  "schemaVersion": "1.0.0",
+  "projectName": "cisco-quiz",
+  "lastSessionEnd": null,
+  "lastSessionDuration": null,
+  "progress": {
+    "totalUnits": 19,
+    "completedUnits": 0,
+    "percentComplete": 0,
+    "currentPhase": "Phase 0 — Project Scaffold",
+    "currentUnit": null
+  },
+  "lastCompletedUnit": null,
+  "currentUnitInProgress": null,
+  "nextUnit": {
+    "id": "U001",
+    "name": "Project scaffold — package.json, tsconfig, biome, vitest",
+    "description": "Set up the monorepo-style single-package project with Bun, TypeScript strict, Biome linting, Vitest testing",
+    "estimatedComplexity": "low",
+    "dependsOn": []
+  },
+  "completedUnits": [],
+  "remainingUnits": [
+    { "id": "U001", "name": "Project scaffold — config files" },
+    { "id": "U002", "name": "Git workflow — init, hooks, branch structure" },
+    { "id": "U003", "name": "Drizzle schema + DB initialization" },
+    { "id": "U004", "name": "Open-source question import + dedup pipeline" },
+    { "id": "U005", "name": "Original question writing — coverage analysis" },
+    { "id": "U006", "name": "CLI framework — commander + clack integration" },
+    { "id": "U007", "name": "Quiz loop — core engine implementation" },
+    { "id": "U008", "name": "Domain selection + weighted randomization" },
+    { "id": "U009", "name": "Premium UI — theming, animations, progress bars" },
+    { "id": "U010", "name": "Progress tracking + session persistence" },
+    { "id": "U011", "name": "Timed exam simulation mode" },
+    { "id": "U012", "name": "Review mode — wrong answers only" },
+    { "id": "U013", "name": "Spaced repetition — weak spot detection" },
+    { "id": "U014", "name": "Session resume + config persistence" },
+    { "id": "U015", "name": "Achievements, streaks, badges" },
+    { "id": "U016", "name": "Performance optimization pass" },
+    { "id": "U017", "name": "v2.0 dual-domain tagging" },
+    { "id": "U018", "name": "v2.0-specific questions" },
+    { "id": "U019", "name": "v2.0 exam mode" }
+  ],
+  "openDecisions": [],
+  "openBlockers": [],
+  "sessionNotes": "Project scaffold in progress. Skills adapted to cisco-quiz domain."
+}
