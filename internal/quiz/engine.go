@@ -312,35 +312,98 @@ func (e *Engine) availableDomains(blueprintVer string) ([]string, error) {
 }
 
 func (e *Engine) fetchQuestionIDs(blueprintVer string, domains []string, limit int) ([]string, error) {
-	placeholders := make([]string, len(domains))
-	args := make([]interface{}, len(domains))
+	if limit <= 0 || len(domains) == 0 {
+		return nil, nil
+	}
+
+	// Select weight map based on blueprint version
+	var weights map[string]float64
+	switch blueprintVer {
+	case "v1.1":
+		weights = db.DomainWeightsV1
+	case "v2.0":
+		weights = db.DomainWeightsV2
+	default:
+		weights = db.DomainWeightsV1
+	}
+
+	// Calculate per-domain question counts using weighted distribution
+	type domainCount struct {
+		domain string
+		count  int
+	}
+
+	// Normalise weights to the selected domains
+	selectedWeight := 0.0
+	hasWeights := false
+	for _, d := range domains {
+		w := weights[d]
+		selectedWeight += w
+		if w > 0 {
+			hasWeights = true
+		}
+	}
+	if !hasWeights {
+		selectedWeight = float64(len(domains))
+	}
+
+	// Allocate counts using largest-remainder method
+	allocated := 0
+	var counts []domainCount
+	remainders := make([]float64, len(domains))
+
 	for i, d := range domains {
-		placeholders[i] = "?"
-		args[i] = d
+		var raw float64
+		if hasWeights {
+			raw = float64(limit) * weights[d] / selectedWeight
+		} else {
+			raw = float64(limit) / selectedWeight // equal distribution
+		}
+		base := int(raw)
+		counts = append(counts, domainCount{domain: d, count: base})
+		remainders[i] = raw - float64(base)
+		allocated += base
 	}
 
-	query := fmt.Sprintf(`
-		SELECT id FROM questions
-		WHERE blueprint_ver = ? AND domain IN (%s) AND status = 'published'
-		ORDER BY RANDOM() LIMIT ?
-	`, strings.Join(placeholders, ","))
-
-	allArgs := append([]interface{}{blueprintVer}, args...)
-	allArgs = append(allArgs, limit)
-
-	rows, err := e.db.Query(query, allArgs...)
-	if err != nil {
-		return nil, err
+	// Distribute remaining slots (largest remainder first)
+	remaining := limit - allocated
+	for remaining > 0 {
+		bestIdx := 0
+		bestRem := -1.0
+		for i, r := range remainders {
+			if r > bestRem {
+				bestRem = r
+				bestIdx = i
+			}
+		}
+		counts[bestIdx].count++
+		remainders[bestIdx] = -1 // used
+		remaining--
 	}
-	defer rows.Close()
 
-	var ids []string
-	for rows.Next() {
-		var id string
-		if err := rows.Scan(&id); err != nil {
+	// Fetch questions per domain with separate queries
+	var allIDs []string
+	for _, dc := range counts {
+		if dc.count <= 0 {
+			continue
+		}
+		rows, err := e.db.Query(`
+			SELECT id FROM questions
+			WHERE blueprint_ver = ? AND domain = ? AND status = 'published'
+			ORDER BY RANDOM() LIMIT ?`, blueprintVer, dc.domain, dc.count)
+		if err != nil {
 			return nil, err
 		}
-		ids = append(ids, id)
+		for rows.Next() {
+			var id string
+			if err := rows.Scan(&id); err != nil {
+				rows.Close()
+				return nil, err
+			}
+			allIDs = append(allIDs, id)
+		}
+		rows.Close()
 	}
-	return ids, rows.Err()
+
+	return allIDs, nil
 }
