@@ -2,38 +2,43 @@
   "schemaVersion": "1.0.0",
   "projectName": "cisco-quiz",
   "language": "Go 1.23",
-  "lastSessionEnd": "2026-06-02T00:20:00Z",
-  "lastSessionDuration": "2h",
+  "lastSessionEnd": "2026-06-02T00:55:00Z",
+  "lastSessionDuration": "3h",
   "progress": {
     "totalUnits": 19,
-    "completedUnits": 2,
-    "percentComplete": 11,
-    "currentPhase": "Phase 0 — Project Scaffold",
-    "currentUnit": null
+    "completedUnits": 7,
+    "percentComplete": 37,
+    "currentPhase": "Phase 2 — Quiz Engine",
+    "currentUnit": "U008"
   },
   "lastCompletedUnit": {
-    "id": "U002",
-    "name": "Switch to Go — 2.5MB binary, 5ms startup",
-    "commitHash": "2183847",
-    "completedAt": "2026-06-02T00:20:00Z"
+    "id": "U007",
+    "name": "bubbletea TUI — interactive quiz command",
+    "commitHash": "(working tree)",
+    "completedAt": "2026-06-02T03:10:00Z"
   },
-  "currentUnitInProgress": null,
+  "currentUnitInProgress": {
+    "id": "U008",
+    "name": "Quiz loop — core engine",
+    "description": "Question rendering, answer collection, scoring, session persistence"
+  },
   "nextUnit": {
-    "id": "U003",
-    "name": "Update skill files for Go conventions",
-    "description": "Adapt skill examples from TypeScript to Go (structs, interfaces, testing with testify, linting with golangci-lint)",
-    "estimatedComplexity": "low",
-    "dependsOn": ["U002"]
+    "id": "U009",
+    "name": "Domain selection + weighted randomization",
+    "description": "Prompt user to select domains, weight by exam percentages",
+    "estimatedComplexity": "medium",
+    "dependsOn": ["U008"]
   },
   "completedUnits": [
     { "id": "U001", "name": "Initial project scaffold (Bun/TS)", "commitHash": "c59348e" },
-    { "id": "U002", "name": "Switch to Go — 2.5MB binary, 5ms startup", "commitHash": "2183847" }
+    { "id": "U002", "name": "Switch to Go — 2.5MB binary, 5ms startup", "commitHash": "2183847" },
+    { "id": "U003", "name": "Update skill files for Go conventions" },
+    { "id": "U004", "name": "SHA-256 dedup import pipeline" },
+    { "id": "U005", "name": "Open-source question import (Z-eq 723 + HF 343)" },
+    { "id": "U006", "name": "Coverage analysis + 24 original gap-fill questions" },
+    { "id": "U007", "name": "bubbletea TUI — interactive quiz command" }
   ],
   "remainingUnits": [
-    { "id": "U003", "name": "Update skill files for Go conventions" },
-    { "id": "U004", "name": "Drizzle schema → Go structs + SQLite init" },
-    { "id": "U005", "name": "Open-source question import + dedup pipeline" },
-    { "id": "U006", "name": "Original question writing — coverage analysis" },
     { "id": "U007", "name": "bubbletea TUI — quiz command" },
     { "id": "U008", "name": "Quiz loop — core engine" },
     { "id": "U009", "name": "Domain selection + weighted randomization" },
@@ -48,21 +53,7 @@
     { "id": "U018", "name": "v2.0 dual-domain tagging" },
     { "id": "U019", "name": "v2.0-specific questions + exam mode" }
   ],
-  "openDecisions": [
-    {
-      "id": "D001",
-      "title": "Go TUI library — bubbletea vs tview vs promptui",
-      "raisedAt": "2026-06-02",
-      "raisedIn": "U002",
-      "options": [
-        "bubbletea (charmbracelet) — most polished, Elm architecture",
-        "tview — widget-based, more traditional",
-        "promptui — simple prompts, least complex"
-      ],
-      "status": "open",
-      "note": "bubbletea preferred for interactive quiz, cobra for non-interactive"
-    }
-  ],
+  "openDecisions": [],
   "openBlockers": [],
-  "sessionNotes": "Switched to Go. Binary is 2.5MB (was 94MB with Bun). Cold start 5ms (was 80ms). Next: update skills for Go, then import questions."
+  "sessionNotes": "Phase 1 complete. 1090 unique CCNA questions seeded (3 sources). Phase 2 started: bubbletea TUI wired into quiz command. Quiz loop works: question display, single/multi-answer selection, correct/incorrect feedback, final score screen. Next: session persistence (save answers to DB), domain selection prompt."
 }

@@ -6,81 +6,132 @@ cisco-quiz is a CLI quiz game for Cisco certification exam prep. It serves quest
 
 ## Tech stack
 
-- **Runtime:** Bun (TypeScript native, fast cold start, single binary compilation)
-- **CLI:** Commander (arg parsing) + Clack (interactive prompts)
-- **Database:** SQLite via Drizzle ORM (type-safe queries, Zod-derived schemas)
-- **Testing:** Vitest (unit + integration)
-- **Lint/format:** Biome
+- **Runtime:** Go 1.23 — single ~2.5MB binary, ~5ms cold start
+- **CLI (arg parsing):** Cobra (lazy-loaded commands)
+- **TUI (interactive):** bubbletea (charmbracelet)
+- **Database:** SQLite via modernc.org/sqlite (pure Go, no CGO)
+- **Testing:** `go test` (standard library)
+- **Lint:** golangci-lint
+- **Question dedup:** SHA-256 fingerprinting (normalized text + sorted choices)
 
 ## Directory structure
 
 ```
 cisco-quiz/
-├── src/
-│   ├── index.ts              ← CLI entry point
-│   ├── cli/commands/         ← Command handlers (quiz, exam, progress, review)
-│   ├── db/                   ← Drizzle schema, migrations, connection
-│   ├── services/             ← Business logic (quiz engine, scoring, progress)
-│   ├── questions/            ← JSON question files + seed script
-│   └── lib/                  ← Shared utilities (env, logger)
-├── docs/                     ← State tracking, progress, ADRs, error log
-└── skills/                   ← Development workflow skills
+├── cmd/cisco-quiz/
+│   └── main.go                 ← CLI entry point
+├── internal/
+│   ├── cli/                    ← Cobra command definitions
+│   │   ├── root.go
+│   │   ├── quiz_cmd.go
+│   │   ├── exam_cmd.go
+│   │   ├── progress_cmd.go
+│   │   ├── review_cmd.go
+│   │   └── seed_cmd.go
+│   ├── db/                     ← SQLite connection, schema, migrations
+│   │   ├── db.go
+│   │   └── schema.go
+│   ├── fingerprint/            ← SHA-256 dedup utilities
+│   │   └── fingerprint.go
+│   ├── questions/              ← Question import pipeline, types, mapping
+│   │   ├── import.go
+│   │   ├── types.go
+│   │   └── mapping.go
+│   └── quiz/                   ← Quiz engine, session, scoring
+│       ├── engine.go
+│       ├── session.go
+│       └── scoring.go
+├── questions/sources/          ← JSON question source files (Z-eq, Hugging Face, original)
+├── docs/                       ← State tracking, progress, ADRs, error log
+├── skills/                     ← Development workflow skills (Go conventions)
+└── Makefile                    ← build, test, lint targets
 ```
 
 ## Data flow
 
 ```
-JSON seed files → drizzle-kit import → SQLite DB
-                                           │
-                    User runs `cisco-quiz quiz` → cli handler → quiz engine queries DB
-                                           │
-                    Questions rendered via clack prompts → answers scored → saved to DB
-                                           │
-                    `cisco-quiz progress` reads session_answers → materialized stats
+JSON seed files (questions/sources/)
+  → internal/questions/import.go (fingerprint dedup via SHA-256)
+    → SQLite DB (questions, quiz_sessions, session_answers, profile_stats)
+      → internal/quiz/engine.go (StartSession, Fisher-Yates shuffle, fetch)
+        → bubbletea TUI (render question, collect answer, score)
+          → SQLite DB (session_answers, profile_stats updated)
 ```
+
+## Database schema
+
+4 tables with covering indexes:
+
+- **questions** — fingerprint, exam_family, blueprint_ver, domain, topic_id, question_text, question_type, choices (JSON), correct_indices (JSON), explanation, difficulty, tags (JSON), source, status, times_used, times_correct
+- **quiz_sessions** — mode (practice/exam/review/flashcard), blueprint_ver, profile_id, domains_selected (JSON), question_count, correct_count, score, duration, status, resume_state (JSON)
+- **session_answers** — session_id, question_id, selected_indices (JSON), is_correct, time_spent
+- **profile_stats** — per-domain stats per profile (attempted, correct, streaks, last_practiced)
+
+## Domain mapping (CCNA v1.1 200-301)
+
+| CCNA Domain | Weight | Questions |
+|---|---|---|
+| Network Fundamentals | 20% | 483 |
+| Network Access | 20% | 210 |
+| IP Connectivity | 25% | 147 |
+| Security Fundamentals | 15% | 123 |
+| IP Services | 10% | 68 |
+| Automation and Programmability | 10% | 59 |
+| **Total** | **100%** | **1090** |
 
 ## ADRs
 
-### ADR-001 — SQLite with Drizzle ORM
+### ADR-001 — SQLite via modernc.org/sqlite
 
 **Date:** 2026-06-01
 **Status:** Accepted
 
-**Context:** Need a local database for questions, sessions, and progress tracking. Must be zero-config for end users.
+**Context:** Need a local database for questions, sessions, and progress tracking. Must be zero-config for end users. No CGO dependency.
 
-**Decision:** Use SQLite via Drizzle ORM. Drizzle provides type-safe queries with Zod-derived types, zero-runtime overhead over raw SQLite, and a migration path to PostgreSQL if a web companion is added.
+**Decision:** Use SQLite via modernc.org/sqlite (pure Go implementation). WAL mode for concurrent read performance.
 
-**Consequences:** + Type safety throughout the data layer. + Migrations are version-controlled. - One extra dependency over raw sqlite.
+**Consequences:** + Zero CGO dependency. + Cross-compilation is simple. + Single-file database in `~/.cisco-quiz/cisco-quiz.db`. - Slightly different behavior from C SQLite in edge cases.
 
-### ADR-002 — Bun compile for distribution
+### ADR-002 — Go over Bun/TS and Rust
 
-**Date:** 2026-06-01
+**Date:** 2026-06-02
 **Status:** Accepted
 
-**Context:** Need to distribute a single executable with zero runtime dependencies.
+**Context:** Bun compiled binary was 94MB (exceeds <5MB budget). Rust would be overkill for I/O-bound quiz app.
 
-**Decision:** `bun build --compile` produces a ~3.4MB standalone binary. Target: bun-linux-x64-modern, bun-darwin-arm64, bun-windows-x64-modern.
+**Decision:** Use Go 1.23. Build with `-ldflags="-s -w"` for 2.5MB stripped binary.
 
-**Consequences:** + No Node.js or Bun runtime requirement. + Fast cold start (< 50ms). - Cross-compilation requires CI matrix.
+**Consequences:** + Small binary (2.5MB). + Fast cold start (~5ms). + Excellent TUI ecosystem (bubbletea). - Less memory-safe than Rust.
 
 ### ADR-003 — SHA-256 fingerprinting for dedup
 
 **Date:** 2026-06-01
 **Status:** Accepted
 
-**Context:** Questions imported from multiple open-source sources may overlap.
+**Context:** Questions imported from multiple open-source sources (Z-eq, Hugging Face) may overlap.
 
-**Decision:** Each question is fingerprinted (normalized text + sorted choices → SHA-256). Unique constraint in DB. On import, duplicates are skipped with log output.
+**Decision:** Each question is fingerprinted (normalized text → lowercase, collapse spaces + sorted choices → SHA-256). INSERT OR IGNORE with unique constraint in DB.
 
-**Consequences:** + Zero duplicate questions across sources. + Deterministic fingerprinting. - Very slight import time overhead (< 70ms for 700 questions).
+**Consequences:** + Zero duplicate questions across sources. + Deterministic fingerprinting. - Very slight import time overhead.
 
-### ADR-004 — Lazy command loading
+### ADR-004 — Lazy command loading via Cobra
 
 **Date:** 2026-06-01
 **Status:** Accepted
 
-**Context:** Cold start time must be < 50ms. Loading all command modules eagerly adds 100ms+.
+**Context:** Cold start time must be < 50ms. Loading all command modules eagerly adds overhead.
 
-**Decision:** `commander` actions use dynamic `import()` to load command handlers. Only the requested command's code is loaded.
+**Decision:** Cobra commands are defined as package-level vars in separate files. Only the executed command's handler runs.
 
-**Consequences:** + Cold start stays under budget. + Each command can have its own heavy imports without affecting others. - Slightly more complex error handling if dynamic import fails.
+**Consequences:** + Cold start stays under budget (~5ms). + Each command can have its own heavy imports.
+
+### ADR-005 — blender-style fingerprint package
+
+**Date:** 2026-06-02
+**Status:** Accepted
+
+**Context:** Fingerprint logic needed in both quiz and questions packages. Moving to shared package avoids duplication and circular imports.
+
+**Decision:** Extract `Fingerprint`, `Normalise`, `JoinSorted` into `internal/fingerprint/`.
+
+**Consequences:** + No circular dependency risk. + Single source of truth for dedup logic.

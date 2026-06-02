@@ -1,13 +1,15 @@
 package questions
 
+import "encoding/json"
+
 // QuestionSource represents the JSON structure of an external question source.
 type QuestionSource struct {
-	Question     string   `json:"question"`
-	Options      []string `json:"options"`
-	Correct      string   `json:"correct"`
-	Category     string   `json:"category"`
-	Explanation  string   `json:"explanation,omitempty"`
-	QuestionType string   `json:"questionType,omitempty"`
+	Question     string          `json:"question"`
+	Options      []string        `json:"options"`
+	Correct      json.RawMessage `json:"correct"`
+	Category     string          `json:"category"`
+	Explanation  string          `json:"explanation,omitempty"`
+	QuestionType string          `json:"questionType,omitempty"`
 }
 
 // ImportedQuestion is the canonical internal representation after normalisation.

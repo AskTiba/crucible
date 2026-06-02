@@ -3,9 +3,12 @@ package quiz
 
 import (
 	"database/sql"
+	"encoding/json"
 	"fmt"
 	"math/rand"
 	"strings"
+
+	"github.com/yourusername/cisco-quiz/internal/db"
 )
 
 // Engine manages the lifecycle of a quiz session.
@@ -91,6 +94,78 @@ func (s *Session) Progress() float64 {
 // Remaining returns how many questions are left.
 func (s *Session) Remaining() int {
 	return s.TotalCount - s.CurrentIdx
+}
+
+// GetQuestion fetches a full question by its ID.
+func (e *Engine) GetQuestion(id string) (*db.Question, error) {
+	var (
+		qID, fingerprint, examFamily, blueprintVer, domain string
+		topicID, questionText, questionType, choicesStr     string
+		correctIndicesStr, explanation, difficulty, tagsStr string
+		source, status                                      string
+		timesUsed, timesCorrect                             int
+		createdAt, updatedAt                                string
+	)
+
+	err := e.db.QueryRow(`
+		SELECT id, fingerprint, exam_family, blueprint_ver, domain,
+		       COALESCE(topic_id,''), question_text, question_type, choices,
+		       correct_indices, COALESCE(explanation,''), COALESCE(difficulty,'medium'),
+		       COALESCE(tags,'[]'),
+		       COALESCE(source,'original'), COALESCE(status,'draft'),
+		       times_used, times_correct,
+		       created_at, updated_at
+		FROM questions WHERE id = ?`, id).Scan(
+		&qID, &fingerprint, &examFamily, &blueprintVer, &domain,
+		&topicID, &questionText, &questionType, &choicesStr,
+		&correctIndicesStr, &explanation, &difficulty, &tagsStr,
+		&source, &status, &timesUsed, &timesCorrect,
+		&createdAt, &updatedAt,
+	)
+	if err != nil {
+		return nil, fmt.Errorf("question %s: %w", id, err)
+	}
+
+	q := &db.Question{
+		ID:             qID,
+		Fingerprint:    fingerprint,
+		ExamFamily:     examFamily,
+		BlueprintVer:   blueprintVer,
+		Domain:         domain,
+		TopicID:        topicID,
+		QuestionText:   questionText,
+		QuestionType:   questionType,
+		Explanation:    explanation,
+		Difficulty:     difficulty,
+		Source:         source,
+		Status:         status,
+		TimesUsed:      timesUsed,
+		TimesCorrect:   timesCorrect,
+	}
+
+	// Parse choices JSON (stored as array of strings)
+	var plain []string
+	if err := json.Unmarshal([]byte(choicesStr), &plain); err == nil {
+		for i, t := range plain {
+			q.Choices = append(q.Choices, db.Choice{ID: fmt.Sprintf("%c", 'A'+i), Text: t})
+		}
+	}
+
+	// Parse correct indices
+	json.Unmarshal([]byte(correctIndicesStr), &q.CorrectIndices)
+
+	// Parse tags
+	json.Unmarshal([]byte(tagsStr), &q.Tags)
+
+	return q, nil
+}
+
+// GetCurrentQuestion returns the current question in the session.
+func (s *Session) GetCurrentQuestion(engine *Engine) (*db.Question, error) {
+	if s.CurrentIdx >= len(s.Questions) {
+		return nil, fmt.Errorf("no more questions")
+	}
+	return engine.GetQuestion(s.Questions[s.CurrentIdx])
 }
 
 func (e *Engine) availableDomains(blueprintVer string) ([]string, error) {

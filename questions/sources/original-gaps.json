@@ -1,0 +1,304 @@
+[
+  {
+    "question": "Which command is used on a Cisco router to configure a DHCP server that assigns IP addresses to hosts on the 192.168.1.0/24 network?",
+    "options": [
+      "ip dhcp pool POOL-A",
+      "dhcp server POOL-A",
+      "service dhcp pool POOL-A",
+      "ip dhcp-server POOL-A"
+    ],
+    "correct": 0,
+    "category": "IP Services",
+    "explanation": "The 'ip dhcp pool POOL-A' command creates a DHCP pool on a Cisco IOS router. Inside the pool configuration, the 'network' statement defines the subnet, and 'default-router' sets the default gateway."
+  },
+  {
+    "question": "What command is used to exclude a specific IP address from a DHCP pool on a Cisco router?",
+    "options": [
+      "ip dhcp excluded-address 192.168.1.1",
+      "no ip dhcp pool 192.168.1.1",
+      "exclude-address 192.168.1.1",
+      "ip dhcp pool exclude 192.168.1.1"
+    ],
+    "correct": 0,
+    "category": "IP Services",
+    "explanation": "The 'ip dhcp excluded-address' global configuration command prevents the DHCP server from assigning specified addresses. This is typically used for the default gateway and other statically assigned addresses."
+  },
+  {
+    "question": "What is the purpose of the 'ip helper-address' command on a Cisco router interface?",
+    "options": [
+      "It forwards DHCP broadcast requests as unicast to a DHCP server on a different subnet.",
+      "It assists with ARP resolution across VLANs.",
+      "It helps routers discover adjacent neighbors.",
+      "It forwards SNMP traps to a network management station."
+    ],
+    "correct": 0,
+    "category": "IP Services",
+    "explanation": "The 'ip helper-address' command converts DHCP broadcast messages into unicast and forwards them to a specified DHCP server. By default, routers do not forward broadcasts across subnets, so this command is essential for DHCP clients on remote subnets."
+  },
+  {
+    "question": "Which UDP ports are used by DHCP? (Choose two.)",
+    "options": [
+      "67",
+      "68",
+      "53",
+      "161",
+      "443",
+      "123"
+    ],
+    "correct": [0, 1],
+    "category": "IP Services",
+    "explanation": "DHCP uses UDP ports 67 (server) and 68 (client). DNS uses port 53, SNMP uses port 161, HTTPS uses port 443, and NTP uses port 123."
+  },
+  {
+    "question": "What is the default lease time for a DHCP address on a Cisco router?",
+    "options": [
+      "1 day",
+      "24 hours",
+      "Unlimited",
+      "1 week"
+    ],
+    "correct": 0,
+    "category": "IP Services",
+    "explanation": "The default DHCP lease time on a Cisco IOS router is 1 day. The 'lease' command can be used to modify this duration within the DHCP pool configuration."
+  },
+  {
+    "question": "Which protocol operates at Layer 2 and allows Cisco devices to discover directly connected neighbors and their platform details?",
+    "options": [
+      "CDP",
+      "LLDP",
+      "STP",
+      "VTP",
+      "UDLD"
+    ],
+    "correct": 0,
+    "category": "Network Access",
+    "explanation": "Cisco Discovery Protocol (CDP) is a Cisco proprietary Layer 2 protocol that discovers directly connected Cisco devices, including their platform, capabilities, and IP addresses. It is enabled by default on Cisco devices."
+  },
+  {
+    "question": "What is the industry-standard alternative to Cisco's proprietary CDP for neighbor discovery?",
+    "options": [
+      "LLDP",
+      "VTP",
+      "STP",
+      "DTP",
+      "PAGP"
+    ],
+    "correct": 0,
+    "category": "Network Access",
+    "explanation": "Link Layer Discovery Protocol (LLDP) is an IEEE standard (802.1AB) for neighbor discovery. Unlike CDP, it is vendor-neutral and can discover information about non-Cisco devices."
+  },
+  {
+    "question": "Which command enables LLDP globally on a Cisco IOS device?",
+    "options": [
+      "lldp run",
+      "lldp enable",
+      "lldp start",
+      "lldp activate",
+      "lldp global"
+    ],
+    "correct": 0,
+    "category": "Network Access",
+    "explanation": "The 'lldp run' global configuration command enables LLDP on a Cisco IOS device. LLDP is disabled by default on Cisco devices, unlike CDP which is enabled by default."
+  },
+  {
+    "question": "What type of information does CDP provide about neighboring devices? (Choose three.)",
+    "options": [
+      "Platform model",
+      "Device capabilities",
+      "Routing table entries",
+      "Software version",
+      "Interface bandwidth utilization",
+      "CPU load"
+    ],
+    "correct": [0, 1, 3],
+    "category": "Network Access",
+    "explanation": "CDP advertises the platform model, device capabilities (such as router, switch, or firewall), and software version to directly connected neighbors. It does not share routing table entries, bandwidth utilization, or CPU load."
+  },
+  {
+    "question": "Which command displays information about directly connected CDP neighbors?",
+    "options": [
+      "show cdp neighbors",
+      "show cdp interfaces",
+      "show cdp entry",
+      "show cdp traffic",
+      "show inventory"
+    ],
+    "correct": 0,
+    "category": "Network Access",
+    "explanation": "The 'show cdp neighbors' command displays a summary of directly connected CDP neighbors, including device ID, local interface, hold time, capability, platform, and port ID."
+  },
+  {
+    "question": "What is the default CDP advertisement interval on Cisco IOS devices?",
+    "options": [
+      "60 seconds",
+      "30 seconds",
+      "120 seconds",
+      "10 seconds",
+      "180 seconds"
+    ],
+    "correct": 0,
+    "category": "Network Access",
+    "explanation": "The default CDP advertisement interval is 60 seconds. This can be modified using the 'cdp timer' command. The default hold time is 180 seconds."
+  },
+  {
+    "question": "What security concern is associated with enabling CDP on a device facing an untrusted network?",
+    "options": [
+      "CDP can leak device information such as platform, IOS version, and IP addresses.",
+      "CDP consumes excessive bandwidth on low-speed links.",
+      "CDP opens a backdoor for remote management.",
+      "CDP can be used to launch a VLAN hopping attack."
+    ],
+    "correct": 0,
+    "category": "Security Fundamentals",
+    "explanation": "CDP is unauthenticated and broadcasts device information (platform, IOS version, IP addresses, capabilities) that an attacker can use to target specific vulnerabilities. Best practice is to disable CDP on interfaces facing untrusted or external networks."
+  },
+  {
+    "question": "Which command disables CDP on a specific interface?",
+    "options": [
+      "no cdp enable",
+      "no cdp run",
+      "cdp disable",
+      "shutdown cdp",
+      "no lldp transmit"
+    ],
+    "correct": 0,
+    "category": "Security Fundamentals",
+    "explanation": "The 'no cdp enable' interface configuration command disables CDP on that specific interface. The 'no cdp run' global command disables CDP on all interfaces of the device."
+  },
+  {
+    "question": "Which wireless security protocol uses a 4-way handshake and is considered the most secure option for WPA2?",
+    "options": [
+      "WPA2 with AES/CCMP",
+      "WPA2 with TKIP",
+      "WEP with RC4",
+      "WPA with AES/CCMP",
+      "WPA2 with 3DES"
+    ],
+    "correct": 0,
+    "category": "Security Fundamentals",
+    "explanation": "WPA2 with AES/CCMP provides the strongest security for WPA2. It uses the Advanced Encryption Standard (AES) and Counter Mode Cipher Block Chaining Message Authentication Code Protocol (CCMP). TKIP is the less secure alternative used in WPA."
+  },
+  {
+    "question": "What is the difference between WPA2 Personal and WPA2 Enterprise?",
+    "options": [
+      "WPA2 Personal uses a pre-shared key; WPA2 Enterprise uses a RADIUS/AAA server for authentication.",
+      "WPA2 Personal uses TKIP; WPA2 Enterprise uses AES.",
+      "WPA2 Personal is only for home networks; WPA2 Enterprise is only for enterprise networks.",
+      "WPA2 Personal supports 802.11n; WPA2 Enterprise supports 802.11ac."
+    ],
+    "correct": 0,
+    "category": "Security Fundamentals",
+    "explanation": "WPA2 Personal (PSK) uses a pre-shared key for authentication, suitable for small networks. WPA2 Enterprise uses 802.1X with a RADIUS server for individual user authentication, providing stronger security for large deployments."
+  },
+  {
+    "question": "Which authentication method is used in WPA2 Enterprise mode?",
+    "options": [
+      "802.1X with EAP",
+      "PSK",
+      "MAC address filtering",
+      "WEP shared key",
+      "Open authentication"
+    ],
+    "correct": 0,
+    "category": "Security Fundamentals",
+    "explanation": "WPA2 Enterprise uses 802.1X port-based access control with an Extensible Authentication Protocol (EAP) method. A RADIUS server authenticates each client individually, providing per-user, per-session encryption keys."
+  },
+  {
+    "question": "What is the purpose of a DHCP relay agent?",
+    "options": [
+      "It forwards DHCP messages between clients and servers on different subnets.",
+      "It acts as a backup DHCP server.",
+      "It resolves DHCP address conflicts.",
+      "It translates DHCPv4 messages to DHCPv6."
+    ],
+    "correct": 0,
+    "category": "IP Services",
+    "explanation": "A DHCP relay agent (configured with 'ip helper-address') forwards DHCP broadcast messages from clients on one subnet to a DHCP server on another subnet as unicast, enabling centralized DHCP management across multiple subnets."
+  },
+  {
+    "question": "Which of the following services does the 'ip helper-address' command forward by default?",
+    "options": [
+      "DHCP/BOOTP",
+      "DNS",
+      "SNMP",
+      "NTP",
+      "HTTP"
+    ],
+    "correct": 0,
+    "category": "IP Services",
+    "explanation": "By default, 'ip helper-address' forwards UDP broadcasts for DHCP/BOOTP (ports 67/68). It can be configured to forward additional UDP ports using the 'ip forward-protocol' command."
+  },
+  {
+    "question": "What happens to a DHCP client's address when the lease expires and the client has not renewed it?",
+    "options": [
+      "The address is returned to the pool and can be assigned to another client.",
+      "The address is permanently reserved for that client.",
+      "The address is marked as conflicted in the DHCP database.",
+      "The address is automatically renewed with a temporary lease."
+    ],
+    "correct": 0,
+    "category": "IP Services",
+    "explanation": "When a DHCP lease expires without renewal, the address is returned to the available pool and can be assigned to a different client. The client must go through the DORA process again to obtain a new address."
+  },
+  {
+    "question": "What is the correct order of the DORA process in DHCP?",
+    "options": [
+      "Discover, Offer, Request, Acknowledgment",
+      "Discover, Offer, Acknowledge, Request",
+      "Request, Offer, Discover, Acknowledgment",
+      "Offer, Discover, Request, Acknowledgment"
+    ],
+    "correct": 0,
+    "category": "IP Services",
+    "explanation": "The DORA process follows this order: Discover (client broadcasts), Offer (server offers an IP), Request (client requests the offered IP), Acknowledgment (server confirms the lease)."
+  },
+  {
+    "question": "Which WPA3 feature provides forward secrecy and protects against offline dictionary attacks?",
+    "options": [
+      "SAE (Simultaneous Authentication of Equals)",
+      "CCMP encryption",
+      "802.1X/EAP",
+      "TKIP",
+      "WPS push button"
+    ],
+    "correct": 0,
+    "category": "Security Fundamentals",
+    "explanation": "WPA3 introduces SAE (Simultaneous Authentication of Equals), also known as the Dragonfly handshake. It provides forward secrecy (compromised keys don't reveal past sessions) and protects against offline dictionary attacks by requiring interaction with the AP for each password guess."
+  },
+  {
+    "question": "Which command configures a DHCP pool on a Cisco router with network 192.168.1.0/24 and default gateway 192.168.1.1?",
+    "options": [
+      "ip dhcp pool POOL1\n network 192.168.1.0 255.255.255.0\n default-router 192.168.1.1",
+      "dhcp pool POOL1\n subnet 192.168.1.0/24\n gateway 192.168.1.1",
+      "ip dhcp-server 192.168.1.0 255.255.255.0\ndefault-router 192.168.1.1",
+      "service dhcp\n network 192.168.1.0/24\ngateway 192.168.1.1"
+    ],
+    "correct": 0,
+    "category": "IP Services",
+    "explanation": "The correct configuration creates a DHCP pool with 'ip dhcp pool', defines the network with the 'network' command, and sets the default gateway with 'default-router'. The 'ip dhcp excluded-address' command is used before pool configuration to reserve addresses."
+  },
+  {
+    "question": "What is the purpose of the 'lldp transmit' and 'lldp receive' interface commands?",
+    "options": [
+      "They control LLDP advertisement direction on a per-interface basis.",
+      "They enable or disable LLDP globally on the device.",
+      "They set the LLDP hold time multiplier.",
+      "They specify the TLVs to be advertised."
+    ],
+    "correct": 0,
+    "category": "Network Access",
+    "explanation": "The 'lldp transmit' and 'lldp receive' interface configuration commands control whether LLDP sends and/or receives advertisements on that specific interface. Both must be enabled for full LLDP operation on the interface."
+  },
+  {
+    "question": "Which CDP command displays detailed information about a specific neighbor including its IOS version?",
+    "options": [
+      "show cdp entry NEIGHBOR-NAME",
+      "show cdp neighbors detail",
+      "show cdp interface",
+      "show lldp entry NEIGHBOR-NAME"
+    ],
+    "correct": 0,
+    "category": "Network Access",
+    "explanation": "The 'show cdp entry NEIGHBOR-NAME' command provides detailed information about a specific CDP neighbor, including its IOS version, platform, capabilities, and connected interface. The 'show cdp neighbors detail' alternative provides the same information for all neighbors."
+  }
+]
