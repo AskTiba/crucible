@@ -6,20 +6,25 @@ GOOS=$(shell go env GOOS)
 
 default: quiz
 
-## Just take a quiz (builds + runs, 10 questions)
+## Just take a quiz (10 questions, domain picker)
 .PHONY: quiz
 quiz: build
 	./dist/$(BINARY_NAME) quiz -n 10
 
-## Quiz with all domains (20 questions, default)
+## Quiz with all domains (20 questions, domain picker)
 .PHONY: play
 play: build
-	./dist/$(BINARY_NAME) quiz
+	./dist/$(BINARY_NAME) quiz -n 20
 
-## Exam simulation (full 120 min, 100 questions)
+## Practice only subnetting questions (10 questions)
+.PHONY: subnet
+subnet: build
+	./dist/$(BINARY_NAME) quiz -n 10 -d "Subnetting"
+
+## Exam simulation (100 questions, 120 min timer)
 .PHONY: exam
 exam: build
-	./dist/$(BINARY_NAME) exam
+	./dist/$(BINARY_NAME) exam -n 100 --time 120
 
 ## Re-import all questions from sources
 .PHONY: seed
@@ -36,23 +41,23 @@ stats: build
 help:
 	@echo "Usage: make <target>"
 	@echo ""
-	@echo "Quick:"
-	@echo "  make quiz     Build + quiz (10 questions, domain picker)"
-	@echo "  make play     Build + quiz (default 20, domain picker)"
-	@echo "  make seed     Re-import questions"
-	@echo "  make stats    View progress"
+	@echo "Practice:"
+	@echo "  make quiz     10 questions (domain picker)"
+	@echo "  make play     20 questions (domain picker)"
+	@echo "  make subnet   Just subnetting (10 questions)"
+	@echo "  make exam     100 questions, timed exam"
+	@echo ""
+	@echo "Import:"
+	@echo "  make seed     Import all questions from sources"
+	@echo ""
+	@echo "Dev:"
+	@echo "  make test         Run all tests"
+	@echo "  make test-ui      Run TUI tests (faster)"
+	@echo "  make test-domain  Run domain picker tests"
 	@echo ""
 	@echo "Build:"
 	@echo "  make build    Build binary"
 	@echo "  make run      Run without building"
-	@echo ""
-	@echo "Testing:"
-	@echo "  make test         Run all tests"
-	@echo "  make test-ui      Run TUI tests (domain picker + quiz)"
-	@echo "  make test-domain  Run just domain picker tests"
-	@echo ""
-	@echo "Dev:"
-	@echo "  make lint     Run linter"
 	@echo "  make clean    Remove build artifacts"
 	@echo "  make db-reset Delete database"
 
