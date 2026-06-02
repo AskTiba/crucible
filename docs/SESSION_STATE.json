@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "projectName": "cisco-quiz",
+  "projectName": "crucible",
   "language": "Go 1.23",
   "lastSessionEnd": "2026-06-02T00:55:00Z",
   "lastSessionDuration": "3h",

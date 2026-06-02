@@ -81,7 +81,7 @@ const PassThreshold = 82.5
 The project root `README.md` documents the CLI tool:
 
 ```markdown
-# cisco-quiz
+# crucible
 
 Premium CLI quiz game for Cisco certification exam prep.
 
@@ -89,24 +89,24 @@ Premium CLI quiz game for Cisco certification exam prep.
 
 \`\`\`bash
 # Download the latest binary
-curl -L https://github.com/.../cisco-quiz -o /usr/local/bin/cisco-quiz
-chmod +x /usr/local/bin/cisco-quiz
+curl -L https://github.com/.../crucible -o /usr/local/bin/crucible
+chmod +x /usr/local/bin/crucible
 \`\`\`
 
 ## Usage
 
 \`\`\`bash
 # Start a practice quiz
-cisco-quiz quiz
+crucible quiz
 
 # Full exam simulation
-cisco-quiz exam
+crucible exam
 
 # View progress
-cisco-quiz progress
+crucible progress
 
 # Review missed questions
-cisco-quiz review
+crucible review
 \`\`\`
 
 ## Development

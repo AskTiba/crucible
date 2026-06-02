@@ -8,8 +8,8 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	_ "modernc.org/sqlite"
 
-	"github.com/yourusername/cisco-quiz/internal/db"
-	"github.com/yourusername/cisco-quiz/internal/quiz"
+	"github.com/yourusername/crucible/internal/db"
+	"github.com/yourusername/crucible/internal/quiz"
 )
 
 // ── Domain selection unit tests ────────────────────────────────

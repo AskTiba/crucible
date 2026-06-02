@@ -27,7 +27,7 @@ docs/
 ```json
 {
   "schemaVersion": "1.0.0",
-  "projectName": "cisco-quiz",
+  "projectName": "crucible",
   "lastSessionEnd": "2026-06-01T18:32:00Z",
   "lastSessionDuration": "2h 14m",
 
@@ -80,7 +80,7 @@ docs/
 Human-readable. Can be understood without any AI or tooling.
 
 ```markdown
-# cisco-quiz — Build Progress
+# crucible — Build Progress
 
 **Last updated:** 2026-06-01 at 18:32 UTC
 **Overall:** 2 of 19 units complete (11%)

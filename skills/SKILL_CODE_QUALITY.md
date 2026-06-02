@@ -175,7 +175,7 @@ import (
 
 // 3. Internal packages
 import (
-  "github.com/yourusername/cisco-quiz/internal/db"
+  "github.com/yourusername/crucible/internal/db"
 )
 ```
 

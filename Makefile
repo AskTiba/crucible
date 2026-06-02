@@ -1,4 +1,4 @@
-BINARY_NAME=cisco-quiz
+BINARY_NAME=crucible
 GOARCH=$(shell go env GOARCH)
 GOOS=$(shell go env GOOS)
 
@@ -65,15 +65,15 @@ help:
 
 .PHONY: build
 build:
-	go build -ldflags="-s -w" -o dist/$(BINARY_NAME) ./cmd/cisco-quiz
+	go build -ldflags="-s -w" -o dist/$(BINARY_NAME) ./cmd/$(BINARY_NAME)
 
 .PHONY: build-linux build-mac build-win
 build-linux:
-	GOOS=linux GOARCH=amd64 go build -ldflags="-s -w" -o dist/$(BINARY_NAME)-linux-amd64 ./cmd/cisco-quiz
+	GOOS=linux GOARCH=amd64 go build -ldflags="-s -w" -o dist/$(BINARY_NAME)-linux-amd64 ./cmd/$(BINARY_NAME)
 build-mac:
-	GOOS=darwin GOARCH=arm64 go build -ldflags="-s -w" -o dist/$(BINARY_NAME)-darwin-arm64 ./cmd/cisco-quiz
+	GOOS=darwin GOARCH=arm64 go build -ldflags="-s -w" -o dist/$(BINARY_NAME)-darwin-arm64 ./cmd/$(BINARY_NAME)
 build-win:
-	GOOS=windows GOARCH=amd64 go build -ldflags="-s -w" -o dist/$(BINARY_NAME)-windows-amd64.exe ./cmd/cisco-quiz
+	GOOS=windows GOARCH=amd64 go build -ldflags="-s -w" -o dist/$(BINARY_NAME)-windows-amd64.exe ./cmd/$(BINARY_NAME)
 
 .PHONY: build-all
 build-all: build-linux build-mac build-win
@@ -100,11 +100,11 @@ lint:
 
 .PHONY: db-reset
 db-reset:
-	rm -f ~/.cisco-quiz/cisco-quiz.db
+	rm -f ~/.crucible/crucible.db
 
 .PHONY: run
 run:
-	go run ./cmd/cisco-quiz
+	go run ./cmd/$(BINARY_NAME)
 
 .PHONY: clean
 clean:

@@ -7,7 +7,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/yourusername/cisco-quiz/internal/db"
+	"github.com/yourusername/crucible/internal/db"
 )
 
 var backfillRefIDCmd = &cobra.Command{

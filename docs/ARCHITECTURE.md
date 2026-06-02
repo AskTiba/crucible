@@ -1,8 +1,8 @@
-# cisco-quiz — Architecture
+# crucible — Architecture
 
 ## Overview
 
-cisco-quiz is a CLI quiz game for Cisco certification exam prep. It serves questions from a SQLite database, tracks user progress across sessions, and supports multiple exam blueprints (v1.1, v2.0, future).
+crucible is a CLI quiz game for Cisco certification exam prep. It serves questions from a SQLite database, tracks user progress across sessions, and supports multiple exam blueprints (v1.1, v2.0, future).
 
 ## Tech stack
 
@@ -17,8 +17,8 @@ cisco-quiz is a CLI quiz game for Cisco certification exam prep. It serves quest
 ## Directory structure
 
 ```
-cisco-quiz/
-├── cmd/cisco-quiz/
+crucible/
+├── cmd/crucible/
 │   └── main.go                 ← CLI entry point
 ├── internal/
 │   ├── cli/                    ← Cobra command definitions
@@ -90,7 +90,7 @@ JSON seed files (questions/sources/)
 
 **Decision:** Use SQLite via modernc.org/sqlite (pure Go implementation). WAL mode for concurrent read performance.
 
-**Consequences:** + Zero CGO dependency. + Cross-compilation is simple. + Single-file database in `~/.cisco-quiz/cisco-quiz.db`. - Slightly different behavior from C SQLite in edge cases.
+**Consequences:** + Zero CGO dependency. + Cross-compilation is simple. + Single-file database in `~/.crucible/crucible.db`. - Slightly different behavior from C SQLite in edge cases.
 
 ### ADR-002 — Go over Bun/TS and Rust
 

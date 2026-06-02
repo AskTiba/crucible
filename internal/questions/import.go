@@ -11,8 +11,8 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/yourusername/cisco-quiz/internal/db"
-	"github.com/yourusername/cisco-quiz/internal/fingerprint"
+	"github.com/yourusername/crucible/internal/db"
+	"github.com/yourusername/crucible/internal/fingerprint"
 )
 
 // domainRefCounters tracks the next ref_id number per domain.

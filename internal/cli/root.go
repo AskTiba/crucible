@@ -8,13 +8,14 @@ import (
 )
 
 var rootCmd = &cobra.Command{
-	Use:   "cisco-quiz",
+	Use:   "crucible",
 	Short: "Premium CLI quiz game for Cisco certification exam prep",
-	Long: `cisco-quiz — a premium CLI quiz game for Cisco certification exam prep.
+	Long: `crucible — a premium CLI quiz game for Cisco certification exam prep.
 
-Supports CCNA (v1.1 and v2.0), with planned support for CCNP and CCST.
-Interactive TUI with domain-weighted questions, exam simulation,
-progress tracking, and spaced repetition.`,
+Transformation through challenge. Supports CCNA (v1.1 and v2.0),
+with planned support for CCNP and CCST. Interactive TUI with
+domain-weighted questions, exam simulation, progress tracking,
+and spaced repetition.`,
 	Run: func(cmd *cobra.Command, args []string) {
 		cmd.Help()
 	},

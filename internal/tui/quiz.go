@@ -7,8 +7,8 @@ import (
 	"time"
 
 	tea "github.com/charmbracelet/bubbletea"
-	"github.com/yourusername/cisco-quiz/internal/db"
-	"github.com/yourusername/cisco-quiz/internal/quiz"
+	"github.com/yourusername/crucible/internal/db"
+	"github.com/yourusername/crucible/internal/quiz"
 )
 
 type sessionStartedMsg struct {

@@ -18,11 +18,11 @@ func DefaultPath() string {
 	if err != nil {
 		home = "/tmp"
 	}
-	dir := filepath.Join(home, ".cisco-quiz")
+	dir := filepath.Join(home, ".crucible")
 	if err := os.MkdirAll(dir, 0755); err != nil {
 		log.Fatalf("Failed to create database directory: %v", err)
 	}
-	return filepath.Join(dir, "cisco-quiz.db")
+	return filepath.Join(dir, "crucible.db")
 }
 
 func Init(dbPath string) error {
@@ -67,13 +67,13 @@ func Close() {
 	}
 }
 
-// ResolveDBPath returns the path respecting CISCOSQLITE_PATH env var,
+// ResolveDBPath returns the path respecting CRUCIBLE_DB_PATH env var,
 // falling back to the environment variable, then default.
 func ResolveDBPath(path string) string {
 	if path != "" {
 		return path
 	}
-	if env := os.Getenv("CISCOSQLITE_PATH"); env != "" {
+	if env := os.Getenv("CRUCIBLE_DB_PATH"); env != "" {
 		return env
 	}
 	return DefaultPath()

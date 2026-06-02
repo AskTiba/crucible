@@ -28,11 +28,11 @@ go test ./internal/tui/ -v -count=1 -run Domain
 go test ./... -count=1
 
 # Run app (real terminal)
-go run ./cmd/cisco-quiz/ quiz
+go run ./cmd/crucible/ quiz
 
 # Skip domain picker
-go run ./cmd/cisco-quiz/ quiz --domains "IP Connectivity,Network Access"
+go run ./cmd/crucible/ quiz --domains "IP Connectivity,Network Access"
 
 # Quick smoke test
-go run ./cmd/cisco-quiz/ quiz -n 5 -d "Network Fundamentals"
+go run ./cmd/crucible/ quiz -n 5 -d "Network Fundamentals"
 ```

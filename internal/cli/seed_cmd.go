@@ -7,8 +7,8 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/yourusername/cisco-quiz/internal/db"
-	"github.com/yourusername/cisco-quiz/internal/questions"
+	"github.com/yourusername/crucible/internal/db"
+	"github.com/yourusername/crucible/internal/questions"
 )
 
 var seedCmd = &cobra.Command{

@@ -1,0 +1,521 @@
+# crucible — Usage Guide
+
+**crucible** is a CLI-based interactive quiz tool for Cisco CCNA certification exam prep. It features a TUI (terminal UI) built with Bubbletea, domain-weighted question selection matching the real CCNA blueprint, and an SQLite-backed session history.
+
+*Transformation through challenge.*
+
+---
+
+## Table of Contents
+
+- [Installation & Setup](#installation--setup)
+- [Command Reference](#command-reference)
+  - [`quiz` — Interactive Practice](#quiz--interactive-practice)
+  - [`exam` — Timed Exam Simulation](#exam--timed-exam-simulation)
+  - [`seed` — Import Questions](#seed--import-questions)
+  - [`backfill-refids` — Assign Reference IDs](#backfill-refids--assign-reference-ids)
+  - [`progress` — Study Statistics (coming)](#progress--study-statistics-coming)
+  - [`review` — Review Missed Questions (coming)](#review--review-missed-questions-coming)
+- [Makefile Quick Reference](#makefile-quick-reference)
+- [TUI Controls](#tui-controls)
+- [Scoring & Passing Thresholds](#scoring--passing-thresholds)
+- [Domain-Weighted Question Selection](#domain-weighted-question-selection)
+- [Question Domains & Counts](#question-domains--counts)
+- [Blueprint Weights](#blueprint-weights)
+- [Question Import Format](#question-import-format)
+- [Database](#database)
+- [Environment Variables](#environment-variables)
+
+---
+
+## Installation & Setup
+
+### Build from source
+
+```bash
+git clone <repo-url> && cd crucible
+make build
+```
+
+The binary is placed at `dist/crucible`.
+
+### Seed the database
+
+Before your first quiz, import the question bank:
+
+```bash
+make seed
+```
+
+Or manually:
+
+```bash
+crucible seed
+crucible seed --source questions/sources
+```
+
+This reads all `.json` files from `questions/sources/` (or a custom path), deduplicates via SHA-256 fingerprinting, and stores them in `~/.crucible/crucible.db`.
+
+### Verify installation
+
+```bash
+./dist/crucible quiz -n 3 -d "Network Fundamentals"
+```
+
+---
+
+## Command Reference
+
+---
+
+### `quiz` — Interactive Practice
+
+Start an interactive practice quiz with domain selection.
+
+```bash
+crucible quiz [flags]
+```
+
+#### Flags
+
+| Flag | Short | Default | Description |
+|------|-------|---------|-------------|
+| `--domains` | `-d` | `""` | Comma-separated list of domains (no spaces). Omit to show the domain picker. |
+| `--count` | `-n` | `20` | Number of questions (1–200). |
+| `--version` | `-v` | `v1.1` | Blueprint version (`v1.1` or `v2.0`). |
+| `--difficulty` | | `""` | (Not yet wired) Filter by difficulty. |
+
+#### Examples
+
+```bash
+# 10 questions with domain picker (interactive)
+crucible quiz -n 10
+
+# 5 questions from specific domains (skips picker)
+crucible quiz -n 5 -d "Network Fundamentals,IP Connectivity"
+
+# 20 questions from a single domain
+crucible quiz -n 20 -d "Subnetting"
+
+# All domains, v2.0 blueprint, 8 questions
+crucible quiz -n 8 -v v2.0
+```
+
+#### Flow
+
+1. **If `--domains` is omitted**: Shows the domain selection screen. Press `1–9` to toggle domains, `Enter` to start.
+2. **Question screen**: Select answers with `1–9`, confirm with `Enter`.
+3. **Feedback screen**: Shows correct/incorrect with explanation. `Enter` to continue.
+4. **Results screen**: Score, pass/fail (82.5% threshold), per-domain breakdown. Any key to exit.
+
+---
+
+### `exam` — Timed Exam Simulation
+
+Start a timed exam simulation mirroring the real CCNA exam format.
+
+```bash
+crucible exam [flags]
+```
+
+#### Flags
+
+| Flag | Short | Default | Description |
+|------|-------|---------|-------------|
+| `--domains` | `-d` | `""` | Comma-separated domains (default: all domains). |
+| `--count` | `-n` | `102` | Number of questions (1–200). Matches real CCNA. |
+| `--version` | `-v` | `v1.1` | Blueprint version (`v1.1` or `v2.0`). |
+| `--time` | `-t` | `120` | Time limit in minutes. |
+
+#### Examples
+
+```bash
+# Full exam simulation (102 questions, 120 min)
+crucible exam
+
+# Shorter practice exam (50 questions, 60 min)
+crucible exam -n 50 -t 60
+
+# Custom domains exam
+crucible exam -d "IP Connectivity,Network Access" -n 30 -t 45
+
+# v2.0 blueprint
+crucible exam -v v2.0 -n 100 -t 120
+```
+
+#### Flow
+
+1. **No domain picker** — all domains are selected automatically with blueprint-weighted distribution (or use `--domains` to restrict).
+2. **Question screen** — includes a countdown timer (`⏱  1h 42m 15s remaining`) at the top. Timer turns red when under 5 minutes.
+3. **Feedback screen** — timer remains visible.
+4. **Time runs out** — the exam auto-submits and jumps to results with "⚠ TIME'S UP".
+5. **Results screen** — shows "✓ PASSED" / "✗ FAILED" at 82.5% threshold, duration (used / total), per-domain breakdown.
+
+#### Key differences from quiz mode
+
+| Aspect | `quiz` | `exam` |
+|--------|--------|--------|
+| Domain picker | Yes (unless `-d` set) | No (all domains) |
+| Timer | None | Countdown (default 120 min) |
+| Default questions | 20 | 102 |
+| Auto-submit on timeout | N/A | Yes |
+| Mode saved to DB | `practice` | `exam` |
+
+---
+
+### `seed` — Import Questions
+
+Import questions from JSON source files into the SQLite database. Uses SHA-256 fingerprinting to prevent duplicate questions.
+
+```bash
+crucible seed [flags]
+```
+
+#### Flags
+
+| Flag | Short | Default | Description |
+|------|-------|---------|-------------|
+| `--source` | `-s` | `questions/sources` | Path to a JSON file or directory containing `.json` files. |
+| `--force` | | `false` | Re-import even if duplicate fingerprints exist. |
+
+#### Examples
+
+```bash
+# Import all questions from default sources directory
+crucible seed
+
+# Import from a specific file
+crucible seed -s ./my-questions.json
+
+# Import from a custom directory
+crucible seed -s /path/to/questions
+
+# Force re-import duplicates
+crucible seed --force
+```
+
+#### Output
+
+```
+Import complete:
+  Total:   58
+  New:     58
+  Skipped: 0
+  Errors:  0
+```
+
+- **New**: Questions that were inserted (new fingerprints).
+- **Skipped**: Duplicates (fingerprint already exists). These are NOT re-imported unless `--force` is used.
+- **Errors**: Questions that failed to parse or insert.
+
+The import runs in a single SQLite transaction for performance.
+
+---
+
+### `backfill-refids` — Assign Reference IDs
+
+Assign `ref_id` values (e.g. `NET-001`, `SUB-042`) to any questions that are missing them. This is an idempotent one-off command.
+
+```bash
+crucible backfill-refids
+```
+
+There are no flags. The command:
+1. Finds all questions where `ref_id IS NULL`.
+2. Groups them by domain.
+3. Determines the existing max ref_id number per domain.
+4. Assigns sequential IDs (`DOM-XXX`) in order of `created_at`.
+
+```bash
+$ crucible backfill-refids
+Backfilled 0 questions with ref_ids
+```
+
+---
+
+### `progress` — Study Statistics (coming)
+
+*Not yet implemented — planned for U010.*
+
+```bash
+crucible progress [flags]
+```
+
+| Flag | Short | Default | Description |
+|------|-------|---------|-------------|
+| `--profile` | `-p` | `default` | Profile name. |
+
+Will show study history, per-domain accuracy, streaks, and weak-spot analysis.
+
+---
+
+### `review` — Review Missed Questions (coming)
+
+*Not yet implemented — planned for U012.*
+
+```bash
+crucible review [flags]
+```
+
+| Flag | Short | Default | Description |
+|------|-------|---------|-------------|
+| `--domains` | `-d` | `""` | Comma-separated list of domains. |
+| `--profile` | `-p` | `default` | Profile name. |
+
+Will show previously missed questions for review with spaced repetition.
+
+---
+
+## Makefile Quick Reference
+
+| Command | What it runs |
+|---------|-------------|
+| `make quiz` | `crucible quiz -n 10` (10 questions, domain picker) |
+| `make play` | `crucible quiz -n 20` (20 questions, domain picker) |
+| `make subnet` | `crucible quiz -n 10 -d "Subnetting"` (10 subnetting questions) |
+| `make exam` | `crucible exam -n 100 --time 120` (100 questions, 120 min) |
+| `make seed` | `crucible seed` (import all questions) |
+| `make build` | Build stripped binary to `dist/crucible` |
+| `make test` | Run all tests |
+| `make test-ui` | Run TUI tests only (faster) |
+| `make test-domain` | Run domain picker tests only |
+| `make db-reset` | Delete `~/.crucible/crucible.db` |
+| `make clean` | Remove `dist/` directory |
+| `make help` | Show all targets |
+
+---
+
+## TUI Controls
+
+### Domain Selection Screen (`quiz` mode only)
+
+| Key | Action |
+|-----|--------|
+| `1`–`9` | Toggle domain on/off |
+| `Enter` | Start quiz with selected domains |
+| `q` / `Ctrl+C` | Quit |
+
+### Question Screen (`quiz` and `exam`)
+
+| Key | Action |
+|-----|--------|
+| `1`–`9` | Toggle answer selection |
+| `Enter` / `Space` | Confirm answers and submit |
+| `q` / `Ctrl+C` | Quit |
+
+### Feedback Screen
+
+| Key | Action |
+|-----|--------|
+| `Enter` / `Space` | Continue to next question |
+| `q` / `Ctrl+C` | Quit |
+
+### Results Screen
+
+| Key | Action |
+|-----|--------|
+| `Enter` / `Space` / `q` | Exit |
+
+---
+
+## Scoring & Passing Thresholds
+
+- **Passing threshold**: 82.5% (825/1000 — matches CCNA exam).
+- Displayed as PASSED (green) or FAILED (red) in results.
+- In exam mode, duration is shown as `used / total` (e.g. `45m 12s / 2h 0m 0s`).
+
+---
+
+## Domain-Weighted Question Selection
+
+Questions are distributed across domains according to the CCNA blueprint weights, not drawn uniformly.
+
+### How it works
+
+1. The engine reads the blueprint weight map for the selected version (`v1.1` or `v2.0`).
+2. If the user selects only a subset of domains, the weights are **re-normalised** proportionally.
+3. A **largest-remainder method** allocates exact integer question counts per domain.
+4. Within each domain, questions are fetched with `ORDER BY RANDOM() LIMIT N`.
+
+### Why largest-remainder?
+
+Ensures exact question counts per domain. Example: 20 questions across 6 domains doesn't divide evenly — largest remainder distributes the remainders to the domains with the highest fractional parts.
+
+### Fallback for custom domains
+
+If a domain (like `Subnetting`) has no blueprint weight, questions are distributed equally across all selected domains.
+
+---
+
+## Question Domains & Counts
+
+| Domain | Count | Ref ID Prefix |
+|--------|-------|---------------|
+| Network Fundamentals | 483 | `NET-XXX` |
+| Network Access | 210 | `NAC-XXX` |
+| IP Connectivity | 147 | `IPC-XXX` |
+| Security Fundamentals | 123 | `SEC-XXX` |
+| IP Services | 68 | `IPS-XXX` |
+| Automation and Programmability | 59 | `AUT-XXX` |
+| Subnetting | 195 | `SUB-XXX` |
+| **Total** | **1,285** | |
+
+`ref_id` values are human-readable identifiers like `NET-042`, `SUB-195`.
+
+---
+
+## Blueprint Weights
+
+### CCNA v1.1
+
+| Domain | Weight |
+|--------|--------|
+| Network Fundamentals | 20% |
+| Network Access | 20% |
+| IP Connectivity | 25% |
+| IP Services | 10% |
+| Security Fundamentals | 15% |
+| Automation and Programmability | 10% |
+
+### CCNA v2.0
+
+| Domain | Weight |
+|--------|--------|
+| Network Infrastructure and Connectivity | 25% |
+| Switching and Network Access | 25% |
+| IP Routing | 20% |
+| Network Services and Security | 20% |
+| AI, Network Operations and Management | 10% |
+
+---
+
+## Question Import Format
+
+### Source file format
+
+JSON files are arrays of question objects:
+
+```json
+[
+  {
+    "question": "What subnet mask corresponds to a /25 prefix?",
+    "options": [
+      "255.255.255.0",
+      "255.255.255.128",
+      "255.255.255.192",
+      "255.255.255.224"
+    ],
+    "correct": 1,
+    "category": "Subnetting",
+    "explanation": "A /25 prefix has 25 network bits...",
+    "difficulty": "easy",
+    "questionType": "single"
+  }
+]
+```
+
+### Field reference
+
+| Field | Required | Type | Description |
+|-------|----------|------|-------------|
+| `question` | yes | `string` | The question text. |
+| `options` | yes | `[string]` | Answer choices. At least 1. |
+| `correct` | yes | `int`, `[int]`, `string`, or `[string]` | Correct answer(s). See below. |
+| `category` | no | `string` | Mapped to a CCNA blueprint domain (see mapping). |
+| `explanation` | no | `string` | Explanation shown after answering. |
+| `difficulty` | no | `string` | `easy`, `medium`, or `hard`. Default: `medium`. |
+| `questionType` | no | `string` | `single` or `multiple`. Auto-detected if `correct` has >1 index. |
+
+### `correct` field formats
+
+The importer accepts `correct` in any of these formats:
+
+```json
+// Single index (int)
+"correct": 1
+
+// Multiple indices ([int]) — automatically sets questionType to "multiple"
+"correct": [0, 2]
+
+// Exact text match (string)
+"correct": "255.255.255.128"
+
+// Multiple text matches ([string])
+"correct": ["Option A text", "Option C text"]
+```
+
+### Category → Domain Mapping
+
+The `category` field is mapped to a CCNA domain. If no mapping exists, it defaults to `Network Fundamentals`.
+
+| Source Category | Mapped Domain |
+|----------------|---------------|
+| Network Fundamentals | Network Fundamentals |
+| IP Addressing IPv4/IPv6 | Network Fundamentals |
+| OSI Model | Network Fundamentals |
+| Network Access | Network Access |
+| Switching & VLAN | Network Access |
+| Wireless LANs | Network Access |
+| Routing & Protocols | IP Connectivity |
+| WAN & SDN/Virtualization | IP Services |
+| Security AAA & ACL | Security Fundamentals |
+| Automation & DevOps | Automation and Programmability |
+| Subnetting | Subnetting |
+| (others...) | (see `internal/questions/mapping.go`) |
+
+---
+
+## Database
+
+### Location
+
+```
+~/.crucible/crucible.db
+```
+
+Custom path via the `CRUCIBLE_DB_PATH` environment variable.
+
+### Engine
+
+SQLite via `modernc.org/sqlite` (pure Go — no CGO, no system SQLite library).
+
+- WAL journal mode
+- Single connection (`SetMaxOpenConns(1)`)
+- Foreign keys enabled
+
+### Tables
+
+| Table | Purpose |
+|-------|---------|
+| `questions` | All quiz questions (1,285 rows) |
+| `quiz_sessions` | Session records for practice and exam runs |
+| `session_answers` | Per-question answer records |
+| `profile_stats` | Per-domain accuracy and streaks |
+
+### Reset
+
+```bash
+make db-reset
+rm -f ~/.crucible/crucible.db
+```
+
+You'll need to re-run `crucible seed` after a reset.
+
+---
+
+## Environment Variables
+
+| Variable | Purpose |
+|----------|---------|
+| `CRUCIBLE_DB_PATH` | Custom SQLite database path (overrides default `~/.crucible/crucible.db`). |
+
+---
+
+## Tips & Best Practices
+
+- **Quick smoke test**: `crucible quiz -n 5 -d "Network Fundamentals"`
+- **Subnetting practice**: `crucible quiz -n 10 -d "Subnetting"` (195 subnetting questions available)
+- **Exam simulation**: `crucible exam -n 50 -t 30` for a shorter timed session
+- **Multiple domains**: Use quotes: `-d "IP Connectivity,Network Access"`
+- **No spaces in domain names**: Domain names in the `-d` flag should match exactly what appears in the picker
+- **After import**: Run `crucible backfill-refids` if any questions are missing `ref_id` values
