@@ -37,8 +37,8 @@ help:
 	@echo "Usage: make <target>"
 	@echo ""
 	@echo "Quick:"
-	@echo "  make quiz     Build + quiz (10 questions)"
-	@echo "  make play     Build + quiz (default 20)"
+	@echo "  make quiz     Build + quiz (10 questions, domain picker)"
+	@echo "  make play     Build + quiz (default 20, domain picker)"
 	@echo "  make seed     Re-import questions"
 	@echo "  make stats    View progress"
 	@echo ""
@@ -46,8 +46,12 @@ help:
 	@echo "  make build    Build binary"
 	@echo "  make run      Run without building"
 	@echo ""
+	@echo "Testing:"
+	@echo "  make test         Run all tests"
+	@echo "  make test-ui      Run TUI tests (domain picker + quiz)"
+	@echo "  make test-domain  Run just domain picker tests"
+	@echo ""
 	@echo "Dev:"
-	@echo "  make test     Run tests"
 	@echo "  make lint     Run linter"
 	@echo "  make clean    Remove build artifacts"
 	@echo "  make db-reset Delete database"
@@ -74,6 +78,16 @@ build-all: build-linux build-mac build-win
 .PHONY: test
 test:
 	go test ./... -v -count=1
+
+## Run TUI tests only (faster)
+.PHONY: test-ui
+test-ui:
+	go test ./internal/tui/ -v -count=1
+
+## Run just domain picker tests
+.PHONY: test-domain
+test-domain:
+	go test ./internal/tui/ -v -count=1 -run Domain
 
 .PHONY: lint
 lint:

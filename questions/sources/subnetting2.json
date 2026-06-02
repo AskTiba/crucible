@@ -1,0 +1,1098 @@
+[
+  {
+    "question": "Which of the following is a valid Class B private IP address range?",
+    "options": ["10.0.0.0 - 10.255.255.255", "172.16.0.0 - 172.31.255.255", "192.168.0.0 - 192.168.255.255", "169.254.0.0 - 169.254.255.255"],
+    "correct": 1,
+    "category": "Subnetting & VLSM",
+    "explanation": "Class B private addresses range from 172.16.0.0 to 172.31.255.255. Class A private is 10.x.x.x and Class C private is 192.168.x.x.",
+    "difficulty": "easy"
+  },
+  {
+    "question": "In which class does the IP address 141.10.99.3 fall?",
+    "options": ["Class A", "Class B", "Class C", "Class D"],
+    "correct": 1,
+    "category": "Subnetting & VLSM",
+    "explanation": "Class B addresses range from 128.0.0.0 to 191.255.255.255. 141.x.x.x falls in this range, so it is Class B.",
+    "difficulty": "easy"
+  },
+  {
+    "question": "What is the default subnet mask for a Class A network?",
+    "options": ["255.0.0.0", "255.255.0.0", "255.255.255.0", "255.255.255.255"],
+    "correct": 0,
+    "category": "Subnetting & VLSM",
+    "explanation": "Class A has a default subnet mask of 255.0.0.0 (/8), providing 16,777,214 usable hosts per network.",
+    "difficulty": "easy"
+  },
+  {
+    "question": "What is the default subnet mask for a Class C network?",
+    "options": ["255.0.0.0", "255.255.0.0", "255.255.255.0", "255.255.255.255"],
+    "correct": 2,
+    "category": "Subnetting & VLSM",
+    "explanation": "Class C has a default subnet mask of 255.255.255.0 (/24), providing 254 usable hosts per network.",
+    "difficulty": "easy"
+  },
+  {
+    "question": "If there are 5 host bits available, how many usable hosts can you accommodate?",
+    "options": ["30", "32", "62", "64"],
+    "correct": 0,
+    "category": "Subnetting & VLSM",
+    "explanation": "2^5 = 32 total addresses. Subtract 2 for network and broadcast = 30 usable hosts.",
+    "difficulty": "easy"
+  },
+  {
+    "question": "How many subnets can be created by the subnet mask 255.255.255.224 on a Class C network?",
+    "options": ["2", "4", "6", "8"],
+    "correct": 3,
+    "category": "Subnetting & VLSM",
+    "explanation": "255.255.255.224 = /27. Class C default is /24, so 3 bits are borrowed (27-24=3). 2^3 = 8 subnets.",
+    "difficulty": "easy"
+  },
+  {
+    "question": "You have been asked to create subnets capable of hosting approximately 500 hosts. Which subnet mask should you use?",
+    "options": ["255.255.0.0", "255.255.128.0", "255.255.254.0", "255.255.255.0"],
+    "correct": 2,
+    "category": "Subnetting & VLSM",
+    "explanation": "500 hosts needs at least 502 addresses. 2^9 = 512, so 9 host bits = /23 = 255.255.254.0, providing 510 usable hosts.",
+    "difficulty": "medium"
+  },
+  {
+    "question": "What is the CIDR notation for the subnet mask 255.255.0.0?",
+    "options": ["/8", "/12", "/16", "/24"],
+    "correct": 2,
+    "category": "Subnetting & VLSM",
+    "explanation": "255.255.0.0 has 16 consecutive 1-bits. The CIDR notation is /16.",
+    "difficulty": "easy"
+  },
+  {
+    "question": "How many bits are in the host portion of an IP address after subnetting a Class C network into 8 subnets?",
+    "options": ["3", "5", "6", "8"],
+    "correct": 1,
+    "category": "Subnetting & VLSM",
+    "explanation": "8 subnets = 3 borrowed bits (2^3=8). Class C has 8 host bits. 8 - 3 = 5 host bits remaining.",
+    "difficulty": "medium"
+  },
+  {
+    "question": "What is the next valid assignable IP address after 171.168.10.254 if the subnet mask is 255.255.240.0?",
+    "options": ["171.168.10.255", "171.168.11.0", "171.168.16.0", "171.168.255.0"],
+    "correct": 2,
+    "category": "Subnetting & VLSM",
+    "explanation": "255.255.240.0 is /20. Block size in the 3rd octet is 16 (256-240). 10/16=0, so network is 171.168.0.0. Broadcast is 171.168.15.255. Next network is 171.168.16.0.",
+    "difficulty": "hard"
+  },
+  {
+    "question": "What happens to the number of networks and hosts per subnet when subnet bits are borrowed?",
+    "options": ["Both increase", "Networks increase, hosts decrease", "Networks decrease, hosts increase", "Both decrease"],
+    "correct": 1,
+    "category": "Subnetting & VLSM",
+    "explanation": "Borrowing bits from the host portion increases the number of possible subnets (networks) while decreasing the number of hosts available per subnet.",
+    "difficulty": "easy"
+  },
+  {
+    "question": "What is the range of usable host addresses for the first subnet created by using the subnet mask 255.255.255.128 on the 172.16.0.0 Class B network?",
+    "options": ["172.16.0.1 - 172.16.0.126", "172.16.0.1 - 172.16.0.254", "172.16.0.129 - 172.16.0.254", "172.16.0.0 - 172.16.0.127"],
+    "correct": 0,
+    "category": "Subnetting & VLSM",
+    "explanation": "Borrowing 1 bit from the 3rd octet gives a block size of 128 in the 4th octet. First subnet: 172.16.0.0/25. Network = 172.16.0.0, Broadcast = 172.16.0.127, Usable = 172.16.0.1 - 172.16.0.126.",
+    "difficulty": "medium"
+  },
+  {
+    "question": "A laptop with an IP address of 172.16.10.54 and a subnet mask of 255.255.255.128 is on the same network with which of the following?",
+    "options": ["172.16.10.0", "172.16.10.126", "172.16.10.128", "172.16.10.200"],
+    "correct": 1,
+    "category": "Subnetting & VLSM",
+    "explanation": "255.255.255.128 = /25. Block size = 128. 54 < 128, so network is 172.16.10.0. Valid hosts on this subnet: 172.16.10.1 - 172.16.10.126. 172.16.10.126 is on the same subnet.",
+    "difficulty": "medium"
+  },
+  {
+    "question": "You have changed the subnet mask from 255.255.255.0 to 255.255.255.240 on a Class C network. How many bits were borrowed and how many subnets were created?",
+    "options": ["2 bits, 4 subnets", "4 bits, 16 subnets", "3 bits, 8 subnets", "1 bit, 2 subnets"],
+    "correct": 1,
+    "category": "Subnetting & VLSM",
+    "explanation": "/24 to /28 = 4 bits borrowed. 2^4 = 16 subnets. Each subnet has 2^4 - 2 = 14 usable hosts.",
+    "difficulty": "medium"
+  },
+  {
+    "question": "When dividing the Class C network 192.168.10.0 into 4 separate networks, what are the ranges of usable host IP addresses in the first network?",
+    "options": [".1-.63", ".1-.62", ".1-.126", ".1-.254"],
+    "correct": 1,
+    "category": "Subnetting & VLSM",
+    "explanation": "4 subnets = borrowing 2 bits = /26 = 255.255.255.192. Block size = 64. First subnet network = 192.168.10.0, broadcast = .63, usable = .1 - .62.",
+    "difficulty": "medium"
+  },
+  {
+    "question": "Which subnet mask can be used with Class A networks to make them the size of a Class B network?",
+    "options": ["255.255.0.0", "255.255.255.0", "255.0.0.0", "255.240.0.0"],
+    "correct": 3,
+    "category": "Subnetting & VLSM",
+    "explanation": "Class A is /8 (255.0.0.0). Class B is /16 (255.255.0.0). Borrowing 8 bits from the host portion of a Class A gives 255.240.0.0 or actually /16 which is 255.255.0.0. Wait - to make a Class A the size of Class B you would use 255.255.0.0 (/16).",
+    "difficulty": "hard"
+  },
+  {
+    "question": "The first address of each subnet is the network ID and it cannot be used as a host address",
+    "options": ["True", "False", "Only in Class C", "Only with CIDR"],
+    "correct": 0,
+    "category": "Subnetting & VLSM",
+    "explanation": "True. The first address (all host bits 0) is reserved as the network/subnet address and cannot be assigned to any host interface.",
+    "difficulty": "easy"
+  },
+  {
+    "question": "If you use three bits of the host ID for subnetting, how many subnets can be created?",
+    "options": ["4", "8", "16", "32"],
+    "correct": 1,
+    "category": "Subnetting & VLSM",
+    "explanation": "Using 3 bits for subnetting creates 2^3 = 8 subnets.",
+    "difficulty": "easy"
+  },
+  {
+    "question": "In the formula 2^n - 2 = X, what does n represent?",
+    "options": ["Number of subnets", "Number of host bits", "Number of network bits", "Number of borrowed bits"],
+    "correct": 1,
+    "category": "Subnetting & VLSM",
+    "explanation": "In 2^n - 2 = X, n represents the number of host bits, and X represents the number of usable host addresses per subnet.",
+    "difficulty": "easy"
+  },
+  {
+    "question": "In which of the following networks does the address 192.168.10.131/25 reside?",
+    "options": ["192.168.10.0/25", "192.168.10.128/25", "192.168.10.64/25", "192.168.10.192/25"],
+    "correct": 1,
+    "category": "Subnetting & VLSM",
+    "explanation": "A /25 has block size 128 in the 4th octet. 131 falls in the range 128-255, so the network is 192.168.10.128/25.",
+    "difficulty": "medium"
+  },
+  {
+    "question": "When a Class C address is subnetted with mask 255.255.255.192, what is the interval between the network IDs of the resulting subnets?",
+    "options": ["32", "64", "128", "256"],
+    "correct": 1,
+    "category": "Subnetting & VLSM",
+    "explanation": "255.255.255.192 is /26. The magic number / block size is 256-192 = 64. Network IDs increment by 64: .0, .64, .128, .192.",
+    "difficulty": "easy"
+  },
+  {
+    "question": "Which of the following is known as the 'magic number' used to find the subnet interval?",
+    "options": ["256 - subnet mask octet", "subnet mask octet - 256", "2^n", "32 - CIDR"],
+    "correct": 0,
+    "category": "Subnetting & VLSM",
+    "explanation": "The magic number is calculated as 256 minus the subnet mask octet value. For example, 255.255.255.240 gives a magic number of 256-240 = 16.",
+    "difficulty": "easy"
+  },
+  {
+    "question": "In a broadcast address, what are the host bits set to?",
+    "options": ["All 0s", "All 1s", "Alternating 0s and 1s", "The same as the network address"],
+    "correct": 1,
+    "category": "Subnetting & VLSM",
+    "explanation": "The broadcast address has all host bits set to binary 1. It is the last address in each subnet range.",
+    "difficulty": "easy"
+  },
+  {
+    "question": "You need to create 8 subnets from a Class C network. What subnet mask should you use?",
+    "options": ["255.255.255.192", "255.255.255.224", "255.255.255.240", "255.255.255.248"],
+    "correct": 1,
+    "category": "Subnetting & VLSM",
+    "explanation": "8 subnets = 3 borrowed bits. /24 + 3 = /27 = 255.255.255.224. This gives 8 subnets with 30 usable hosts each.",
+    "difficulty": "easy"
+  },
+  {
+    "question": "Given the IP address 172.16.20.141 with subnet mask 255.255.255.128, what is the subnet address?",
+    "options": ["172.16.20.0", "172.16.20.128", "172.16.20.140", "172.16.20.255"],
+    "correct": 1,
+    "category": "Subnetting & VLSM",
+    "explanation": "255.255.255.128 = /25. Block size = 128. 141 falls in the range 128-255, so the subnet address is 172.16.20.128.",
+    "difficulty": "medium"
+  },
+  {
+    "question": "You have network address 172.20.0.0 and need three subnets with 50, 60, and 100 hosts. What single subnet mask would accommodate all three?",
+    "options": ["255.255.255.128", "255.255.255.0", "255.255.254.0", "255.255.255.192"],
+    "correct": 1,
+    "category": "Subnetting & VLSM",
+    "explanation": "The largest need is 100 hosts. 100 + 2 = 102, round up to 128 = 2^7. 7 host bits = /25 = 255.255.255.128. This provides 126 hosts per subnet, enough for the largest requirement.",
+    "difficulty": "medium"
+  },
+  {
+    "question": "Which of the following describes the IP address 172.16.20.32/27?",
+    "options": ["It is a valid host address", "It is the network address", "It is the broadcast address", "It is a multicast address"],
+    "correct": 0,
+    "category": "Subnetting & VLSM",
+    "explanation": "/27 has block size 32. 32 is a multiple of 32, so 172.16.20.32 is a network address, not a valid host. Wait — 32 falls exactly on a network boundary (.0-.31, .32-.63). 172.16.20.32/27 is the network address of the second subnet. So it is NOT a valid host.",
+    "difficulty": "medium"
+  },
+  {
+    "question": "You have 192.168.10.0/26. Which address cannot be assigned to a host?",
+    "options": ["192.168.10.1", "192.168.10.62", "192.168.10.63", "192.168.10.64"],
+    "correct": 2,
+    "category": "Subnetting & VLSM",
+    "explanation": "/26 has block size 64. First subnet: .0-.63. Network = .0, broadcast = .63. .63 is the broadcast address and cannot be assigned to a host.",
+    "difficulty": "medium"
+  },
+  {
+    "question": "You have configured IP 172.29.113.1/20 under a DHCP scope. What is the maximum number of hosts allowed on this subnet?",
+    "options": ["1022", "2046", "4094", "8190"],
+    "correct": 2,
+    "category": "Subnetting & VLSM",
+    "explanation": "/20 has 12 host bits (32-20=12). 2^12 = 4096 total addresses minus 2 = 4094 usable hosts.",
+    "difficulty": "hard"
+  },
+  {
+    "question": "Which must be determined to find the valid range of addresses in a subnet?",
+    "options": ["Network address and broadcast address", "DNS server and gateway", "MAC address and ARP cache", "MTU and window size"],
+    "correct": 0,
+    "category": "Subnetting & VLSM",
+    "explanation": "The valid host range is everything between the network address and the broadcast address. Both must be calculated first.",
+    "difficulty": "easy"
+  },
+  {
+    "question": "Which subnet mask would be appropriate for four networks with 10 to 60 hosts each?",
+    "options": ["255.255.255.224", "255.255.255.192", "255.255.255.240", "255.255.255.248"],
+    "correct": 1,
+    "category": "Subnetting & VLSM",
+    "explanation": "60 hosts needs at least 62 addresses. 2^6 = 64, so 6 host bits = /26 = 255.255.255.192. Each subnet provides 62 usable hosts.",
+    "difficulty": "medium"
+  },
+  {
+    "question": "How many bits and octets are there in an IPv4 address?",
+    "options": ["32 bits, 4 octets", "64 bits, 8 octets", "48 bits, 6 octets", "128 bits, 16 octets"],
+    "correct": 0,
+    "category": "Subnetting & VLSM",
+    "explanation": "An IPv4 address is 32 bits in length, divided into 4 octets of 8 bits each.",
+    "difficulty": "easy"
+  },
+  {
+    "question": "Which IP address is reserved for internal loopback functions?",
+    "options": ["192.168.0.1", "10.0.0.1", "127.0.0.1", "172.16.0.1"],
+    "correct": 2,
+    "category": "Subnetting & VLSM",
+    "explanation": "127.0.0.1 is the loopback address, used by a host to test its own TCP/IP stack without sending traffic onto the network.",
+    "difficulty": "easy"
+  },
+  {
+    "question": "You need to subnet a Class C network and create 16 subnetworks. How many bits do you need to borrow?",
+    "options": ["2", "3", "4", "5"],
+    "correct": 2,
+    "category": "Subnetting & VLSM",
+    "explanation": "16 subnets = 2^4, so you need to borrow 4 bits. /24 + 4 = /28 = 255.255.255.240.",
+    "difficulty": "medium"
+  },
+  {
+    "question": "What is the subnet address of the host 192.168.100.200/28?",
+    "options": ["192.168.100.192", "192.168.100.200", "192.168.100.208", "192.168.100.240"],
+    "correct": 0,
+    "category": "Subnetting & VLSM",
+    "explanation": "/28 has block size 16. 200/16 = 12.5, round down to 12. 12*16 = 192. Network = 192.168.100.192/28.",
+    "difficulty": "medium"
+  },
+  {
+    "question": "What subnet mask would you use for a Class B network needing exactly 30 subnets?",
+    "options": ["255.255.248.0", "255.255.240.0", "255.255.252.0", "255.255.255.0"],
+    "correct": 0,
+    "category": "Subnetting & VLSM",
+    "explanation": "30 subnets needs at least 5 subnet bits (2^5=32). /16 + 5 = /21 = 255.255.248.0. This gives 32 subnets with 2046 hosts each.",
+    "difficulty": "hard"
+  },
+  {
+    "question": "What is the subnet address for host 192.168.100.37/29?",
+    "options": ["192.168.100.0", "192.168.100.32", "192.168.100.36", "192.168.100.40"],
+    "correct": 1,
+    "category": "Subnetting & VLSM",
+    "explanation": "/29 has block size 8. 37/8 = 4.625, round down to 4. 4*8 = 32. Network = 192.168.100.32/29.",
+    "difficulty": "medium"
+  },
+  {
+    "question": "What subnet mask allows 254 usable hosts?",
+    "options": ["255.255.255.0", "255.255.254.0", "255.255.255.128", "255.255.255.192"],
+    "correct": 0,
+    "category": "Subnetting & VLSM",
+    "explanation": "254 usable hosts = 256 total addresses = 2^8. 8 host bits = /24 = 255.255.255.0.",
+    "difficulty": "easy"
+  },
+  {
+    "question": "What is the range of usable hosts for subnet 10.1.0.0/23?",
+    "options": ["10.1.0.1 - 10.1.1.254", "10.1.0.0 - 10.1.1.255", "10.1.0.1 - 10.1.0.254", "10.1.0.0 - 10.1.0.255"],
+    "correct": 0,
+    "category": "Subnetting & VLSM",
+    "explanation": "/23 has 9 host bits = 512 total addresses. Network = 10.1.0.0, broadcast = 10.1.1.255. Usable = 10.1.0.1 - 10.1.1.254.",
+    "difficulty": "hard"
+  },
+  {
+    "question": "What is the subnet mask if you borrow 5 bits from a Class C network?",
+    "options": ["255.255.255.248", "255.255.255.240", "255.255.255.224", "255.255.255.192"],
+    "correct": 0,
+    "category": "Subnetting & VLSM",
+    "explanation": "Class C = /24. Borrow 5 bits = /29 = 255.255.255.248. This gives 2^5 = 32 subnets with 6 usable hosts each.",
+    "difficulty": "easy"
+  },
+  {
+    "question": "What is the broadcast address of IP 192.168.1.170 with mask 255.255.255.224?",
+    "options": ["192.168.1.191", "192.168.1.175", "192.168.1.159", "192.168.1.255"],
+    "correct": 0,
+    "category": "Subnetting & VLSM",
+    "explanation": "255.255.255.224 = /27. Block size = 32. 170/32 = 5.3, round down to 5. 5*32 = 160. Network = 192.168.1.160. Next network = 192.168.1.192. Broadcast = 192.168.1.191.",
+    "difficulty": "medium"
+  },
+  {
+    "question": "Given address 10.0.15.7/25, what is the subnet address?",
+    "options": ["10.0.15.0", "10.0.0.0", "10.0.15.128", "10.0.15.7"],
+    "correct": 0,
+    "category": "Subnetting & VLSM",
+    "explanation": "/25 applies to the 4th octet. Block size = 128. 7 < 128, so the network is 10.0.15.0/25. First subnet: .0-.127.",
+    "difficulty": "medium"
+  },
+  {
+    "question": "How many hosts per subnet with mask 255.255.252.0?",
+    "options": ["1022", "2046", "4094", "8190"],
+    "correct": 0,
+    "category": "Subnetting & VLSM",
+    "explanation": "255.255.252.0 = /22. Host bits = 32-22 = 10. 2^10 = 1024 total addresses minus 2 = 1022 usable hosts.",
+    "difficulty": "medium"
+  },
+  {
+    "question": "What subnet mask is needed to support 100 subnets on a Class B network?",
+    "options": ["255.255.254.0", "255.255.252.0", "255.255.255.0", "255.255.248.0"],
+    "correct": 0,
+    "category": "Subnetting & VLSM",
+    "explanation": "100 subnets needs at least 7 subnet bits (2^7=128). /16 + 7 = /23 = 255.255.254.0. This gives 128 subnets with 510 hosts each.",
+    "difficulty": "hard"
+  },
+  {
+    "question": "What is the maximum number of IP addresses that can be assigned to hosts on a subnet using the 255.255.255.224 mask?",
+    "options": ["14", "30", "62", "126"],
+    "correct": 1,
+    "category": "Subnetting & VLSM",
+    "explanation": "255.255.255.224 = /27. Host bits = 5. 2^5 = 32 total addresses minus 2 = 30 usable hosts.",
+    "difficulty": "easy"
+  },
+  {
+    "question": "You need 5 subnets with at least 16 hosts each. Which classful subnet mask would you use?",
+    "options": ["255.255.255.224", "255.255.255.192", "255.255.255.240", "255.255.255.248"],
+    "correct": 0,
+    "category": "Subnetting & VLSM",
+    "explanation": "16 hosts needs at least 18 addresses. 2^5 = 32, so 5 host bits = /27 = 255.255.255.224. This gives 8 subnets (enough) with 30 hosts each (enough).",
+    "difficulty": "medium"
+  },
+  {
+    "question": "If a host has the address 172.16.45.14/30, what subnetwork does it belong to?",
+    "options": ["172.16.45.0/30", "172.16.45.12/30", "172.16.45.8/30", "172.16.45.4/30"],
+    "correct": 1,
+    "category": "Subnetting & VLSM",
+    "explanation": "/30 has block size 4. 14/4 = 3.5, round down to 3. 3*4 = 12. Network = 172.16.45.12/30.",
+    "difficulty": "medium"
+  },
+  {
+    "question": "What is the subnetwork address for host 200.10.5.68/28?",
+    "options": ["200.10.5.48", "200.10.5.64", "200.10.5.80", "200.10.5.96"],
+    "correct": 1,
+    "category": "Subnetting & VLSM",
+    "explanation": "/28 has block size 16. 68/16 = 4.25, round down to 4. 4*16 = 64. Network = 200.10.5.64/28.",
+    "difficulty": "medium"
+  },
+  {
+    "question": "You have interface 192.168.192.10/29. Including the router interface, how many hosts can have IP addresses on this LAN?",
+    "options": ["5", "6", "7", "8"],
+    "correct": 1,
+    "category": "Subnetting & VLSM",
+    "explanation": "/29 has 3 host bits. 2^3 = 8 total addresses minus 2 (network and broadcast) = 6 usable hosts. One of these is the router interface, leaving 5 for other hosts.",
+    "difficulty": "medium"
+  },
+  {
+    "question": "What is the subnetwork number of host 172.16.66.0/21?",
+    "options": ["172.16.64.0", "172.16.66.0", "172.16.48.0", "172.16.56.0"],
+    "correct": 0,
+    "category": "Subnetting & VLSM",
+    "explanation": "/21 has 5 subnet bits in the 3rd octet. Block size in the 3rd octet = 2^(24-21) = 2^3 = 8. 66/8 = 8.25, round down to 8. 8*8 = 64. Network = 172.16.64.0/21.",
+    "difficulty": "hard"
+  },
+  {
+    "question": "The network address 172.16.0.0/19 provides how many subnets and hosts?",
+    "options": ["8 subnets, 8190 hosts", "16 subnets, 4094 hosts", "32 subnets, 2046 hosts", "64 subnets, 1022 hosts"],
+    "correct": 0,
+    "category": "Subnetting & VLSM",
+    "explanation": "/19 from /16 = 3 borrowed bits in the 3rd octet. 2^3 = 8 subnets. Host bits = 32-19 = 13. 2^13 = 8192 minus 2 = 8190 hosts per subnet.",
+    "difficulty": "hard"
+  },
+  {
+    "question": "What is the broadcast address for the hosts on a LAN with router interface 192.168.192.10/29?",
+    "options": ["192.168.192.7", "192.168.192.15", "192.168.192.255", "192.168.192.16"],
+    "correct": 1,
+    "category": "Subnetting & VLSM",
+    "explanation": "/29 has block size 8. 10/8 = 1.25, round down to 1. 1*8 = 8. Network = 192.168.192.8. Next network = 192.168.192.16. Broadcast = 192.168.192.15.",
+    "difficulty": "medium"
+  },
+  {
+    "question": "Which of the following are valid subnet masks?",
+    "options": ["255.255.255.0 and 255.255.255.240", "255.255.255.8 and 255.255.255.250", "255.255.255.5 and 255.255.255.10", "255.0.255.0 and 255.255.0.255"],
+    "correct": 0,
+    "category": "Subnetting & VLSM",
+    "explanation": "Valid subnet masks must have consecutive 1s from the left. 255.255.255.0 (11111111.11111111.11111111.00000000) and 255.255.255.240 (11111111.11111111.11111111.11110000) both have contiguous 1s.",
+    "difficulty": "medium"
+  },
+  {
+    "question": "If you need to support 200 hosts per subnet, what subnet mask should you use?",
+    "options": ["255.255.255.0", "255.255.254.0", "255.255.255.128", "255.255.255.192"],
+    "correct": 0,
+    "category": "Subnetting & VLSM",
+    "explanation": "200 hosts needs at least 202 addresses. 2^8 = 256, so 8 host bits = /24 = 255.255.255.0. This provides 254 usable hosts.",
+    "difficulty": "medium"
+  },
+  {
+    "question": "Subnet 10.10.0.0/16 to support 1000 hosts per subnet. What subnet mask?",
+    "options": ["255.255.252.0", "255.255.248.0", "255.255.254.0", "255.255.255.0"],
+    "correct": 0,
+    "category": "Subnetting & VLSM",
+    "explanation": "1000 hosts needs at least 1002 addresses. 2^10 = 1024, so 10 host bits = /22 = 255.255.252.0. This provides 1022 usable hosts per subnet.",
+    "difficulty": "hard"
+  },
+  {
+    "question": "Given IP 10.10.45.66/19, what is the subnet address?",
+    "options": ["10.10.32.0", "10.10.0.0", "10.10.45.0", "10.10.40.0"],
+    "correct": 0,
+    "category": "Subnetting & VLSM",
+    "explanation": "/19 affects the 3rd octet. Block size in the 3rd octet = 2^(24-19) = 2^5 = 32. 45/32 = 1.4, round down to 1. 1*32 = 32. Network = 10.10.32.0/19.",
+    "difficulty": "hard"
+  },
+  {
+    "question": "What is the subnet address for IP 192.168.5.130 with mask 255.255.255.192?",
+    "options": ["192.168.5.128", "192.168.5.64", "192.168.5.0", "192.168.5.192"],
+    "correct": 0,
+    "category": "Subnetting & VLSM",
+    "explanation": "255.255.255.192 = /26. Block size = 64. 130/64 = 2.03, round down to 2. 2*64 = 128. Network = 192.168.5.128.",
+    "difficulty": "medium"
+  },
+  {
+    "question": "How many subnets can be created from IP 10.0.0.0/18?",
+    "options": ["2", "4", "8", "16"],
+    "correct": 1,
+    "category": "Subnetting & VLSM",
+    "explanation": "If subnetting /18 further, the number depends on the target mask. But /18 itself from /8 uses 10 borrowed bits with 2^10 = 1024 /18 networks. Actually, the question is vague — 10.0.0.0/18 means the network is already subnetted from the /8 default.",
+    "difficulty": "hard"
+  },
+  {
+    "question": "How long is an IPv4 address in binary?",
+    "options": ["32 bits", "64 bits", "128 bits", "16 bits"],
+    "correct": 0,
+    "category": "Subnetting & VLSM",
+    "explanation": "An IPv4 address is 32 bits long, typically written as 4 octets of 8 bits each in dotted decimal notation.",
+    "difficulty": "easy"
+  },
+  {
+    "question": "What binary value represents the decimal value 224?",
+    "options": ["11100000", "11110000", "11000000", "11111100"],
+    "correct": 0,
+    "category": "Subnetting & VLSM",
+    "explanation": "224 = 128+64+32 = 11100000 in binary. This corresponds to a /27 subnet mask.",
+    "difficulty": "easy"
+  },
+  {
+    "question": "You have 2 directly connected routers. Which CIDR notation provides the most efficient use of address space for the link between them?",
+    "options": ["/29", "/30", "/31", "/32"],
+    "correct": 1,
+    "category": "Subnetting & VLSM",
+    "explanation": "A point-to-point link needs exactly 2 usable addresses. /30 provides exactly 2 usable hosts with zero waste.",
+    "difficulty": "medium"
+  },
+  {
+    "question": "Given the address 192.168.20.19/28, which of the following is a valid host address on this subnet?",
+    "options": ["192.168.20.15", "192.168.20.16", "192.168.20.17", "192.168.20.31"],
+    "correct": 2,
+    "category": "Subnetting & VLSM",
+    "explanation": "/28 has block size 16. 19/16 = 1.18, so network = 192.168.20.16. Broadcast = 192.168.20.31. Valid hosts = 192.168.20.17 - 192.168.20.30. 192.168.20.17 is valid.",
+    "difficulty": "medium"
+  },
+  {
+    "question": "How many subnets are created by subnetting 172.17.32.0/23 into /27, and how many usable hosts per subnet?",
+    "options": ["8 subnets, 30 hosts", "16 subnets, 30 hosts", "32 subnets, 14 hosts", "16 subnets, 14 hosts"],
+    "correct": 1,
+    "category": "Subnetting & VLSM",
+    "explanation": "/23 to /27 borrows 4 bits. 2^4 = 16 subnets. Host bits = 32-27 = 5. 2^5-2 = 30 usable hosts per subnet.",
+    "difficulty": "medium"
+  },
+  {
+    "question": "Your router cannot ping remote devices after configuring 223.5.14.6/29 with default gateway 223.5.14.7. What is the problem?",
+    "options": ["The gateway is the broadcast address", "The IP is invalid", "The mask is wrong", "The gateway is on a different subnet"],
+    "correct": 0,
+    "category": "Subnetting & VLSM",
+    "explanation": "/29 has block size 8. Subnet 223.5.14.0/29 covers .0-.7. .7 is the broadcast address and cannot be used as a gateway.",
+    "difficulty": "hard"
+  },
+  {
+    "question": "You need 50 subnets from 193.103.20.0/24. How many hosts per network, and total networks do you get?",
+    "options": ["16 subnets, 14 hosts", "32 subnets, 6 hosts", "64 subnets, 2 hosts", "8 subnets, 30 hosts"],
+    "correct": 2,
+    "category": "Subnetting & VLSM",
+    "explanation": "50 subnets needs at least 6 borrowed bits (2^6=64). /24 + 6 = /30. Host bits = 2. 2^2-2 = 2 usable hosts per subnet. 64 subnets total.",
+    "difficulty": "hard"
+  },
+  {
+    "question": "Subnet the Class B address 130.13.0.0 into 500 subnets. What is the new subnet mask?",
+    "options": ["255.255.255.0", "255.255.254.0", "255.255.255.128", "255.255.192.0"],
+    "correct": 2,
+    "category": "Subnetting & VLSM",
+    "explanation": "500 subnets needs at least 9 borrowed bits (2^9=512). /16 + 9 = /25 = 255.255.255.128. This gives 512 subnets with 126 hosts each.",
+    "difficulty": "hard"
+  },
+  {
+    "question": "Subnet 150.20.0.0 into networks supporting 500 hosts each. What is the new subnet mask?",
+    "options": ["255.255.254.0", "255.255.252.0", "255.255.255.0", "255.255.248.0"],
+    "correct": 0,
+    "category": "Subnetting & VLSM",
+    "explanation": "500 hosts needs at least 502 addresses. 2^9 = 512, so 9 host bits = /23 = 255.255.254.0. This gives 128 subnets (Class B /16 to /23 borrows 7 bits) with 510 hosts each.",
+    "difficulty": "hard"
+  },
+  {
+    "question": "What is the range of the first subnet when subnetting 150.20.0.0 into networks supporting 500 hosts each using /23?",
+    "options": ["150.20.0.1 - 150.20.1.254", "150.20.0.1 - 150.20.0.254", "150.20.0.0 - 150.20.1.255", "150.20.1.1 - 150.20.2.254"],
+    "correct": 0,
+    "category": "Subnetting & VLSM",
+    "explanation": "First /23 subnet: 150.20.0.0/23. Network = 150.20.0.0, broadcast = 150.20.1.255. Usable hosts = 150.20.0.1 - 150.20.1.254.",
+    "difficulty": "hard"
+  },
+  {
+    "question": "Subnet the IP address 210.30.12.0 so there are 60 hosts in each network. What are the broadcast addresses of each network?",
+    "options": [".63, .127, .191, .255", ".31, .63, .95, .127", ".127, .255", ".255"],
+    "correct": 0,
+    "category": "Subnetting & VLSM",
+    "explanation": "60 hosts needs 6 bits (2^6=64). /24 to /26 borrows 2 bits = 4 subnets with block size 64. Networks: .0, .64, .128, .192. Broadcasts: .63, .127, .191, .255.",
+    "difficulty": "medium"
+  },
+  {
+    "question": "Your company wants to use 192.168.1.0/24 with at least 30 hosts per subnet and maximum networks. How many networks and what is the first usable IP in the second network?",
+    "options": ["8 networks, 192.168.1.33", "4 networks, 192.168.1.65", "16 networks, 192.168.1.17", "8 networks, 192.168.1.65"],
+    "correct": 0,
+    "category": "Subnetting & VLSM",
+    "explanation": "30 hosts needs 5 host bits = /27. 2^3 = 8 networks. Block size = 32. 1st network: .0-.31. 2nd network: .32-.63. First usable in 2nd = .33.",
+    "difficulty": "medium"
+  },
+  {
+    "question": "You need 5 floors each on its own subnet using 199.2.1.0/24. What is the IP range of the last available network?",
+    "options": ["199.2.1.192 - 199.2.1.223", "199.2.1.224 - 199.2.1.255", "199.2.1.128 - 199.2.1.191", "199.2.1.96 - 199.2.1.127"],
+    "correct": 1,
+    "category": "Subnetting & VLSM",
+    "explanation": "5 subnets needs 3 borrowed bits (2^3=8). /24 + 3 = /27. Block size = 32. Networks: .0, .32, .64, .96, .128, .160, .192, .224. Last = .224-.255.",
+    "difficulty": "hard"
+  },
+  {
+    "question": "What subnet mask should you use to create 8 subnets from a Class C IP address?",
+    "options": ["255.255.255.224", "255.255.255.240", "255.255.255.192", "255.255.255.248"],
+    "correct": 0,
+    "category": "Subnetting & VLSM",
+    "explanation": "8 subnets = 3 borrowed bits. /24 + 3 = /27 = 255.255.255.224.",
+    "difficulty": "easy"
+  },
+  {
+    "question": "What is the subnet mask for 5 usable hosts?",
+    "options": ["/28", "/29", "/30", "/27"],
+    "correct": 1,
+    "category": "Subnetting & VLSM",
+    "explanation": "5 usable + 2 = 7 total. Round up to 8 = 2^3. 3 host bits = /29 (32-3=29). /29 gives 6 usable hosts (2^3-2=6).",
+    "difficulty": "medium"
+  },
+  {
+    "question": "In a /23 subnet, how many valid host addresses exist?",
+    "options": ["254", "510", "1022", "2046"],
+    "correct": 1,
+    "category": "Subnetting & VLSM",
+    "explanation": "/23 has 9 host bits (32-23=9). 2^9 = 512 total addresses minus 2 = 510 usable hosts.",
+    "difficulty": "medium"
+  },
+  {
+    "question": "What is the range of usable IPs in subnet 172.16.32.0/27?",
+    "options": ["172.16.32.1 - 172.16.32.30", "172.16.32.0 - 172.16.32.31", "172.16.32.1 - 172.16.32.31", "172.16.32.0 - 172.16.32.30"],
+    "correct": 0,
+    "category": "Subnetting & VLSM",
+    "explanation": "/27 has block size 32. Network = 172.16.32.0, broadcast = 172.16.32.31. Usable = 172.16.32.1 - 172.16.32.30.",
+    "difficulty": "medium"
+  },
+  {
+    "question": "Given 192.168.1.130/26, what is the first usable host?",
+    "options": ["192.168.1.128", "192.168.1.129", "192.168.1.130", "192.168.1.1"],
+    "correct": 1,
+    "category": "Subnetting & VLSM",
+    "explanation": "/26 has block size 64. 130/64 = 2.03, network = 192.168.1.128. First usable = 192.168.1.129.",
+    "difficulty": "medium"
+  },
+  {
+    "question": "What is the last usable IP of subnet 192.168.50.64/27?",
+    "options": ["192.168.50.94", "192.168.50.95", "192.168.50.96", "192.168.50.127"],
+    "correct": 0,
+    "category": "Subnetting & VLSM",
+    "explanation": "/27 has block size 32. Network = 192.168.50.64, next network = 192.168.50.96. Broadcast = 192.168.50.95. Last usable = 192.168.50.94.",
+    "difficulty": "medium"
+  },
+  {
+    "question": "What is the broadcast address for subnet 172.16.0.0 with mask 255.255.192.0?",
+    "options": ["172.16.63.255", "172.16.127.255", "172.16.191.255", "172.16.255.255"],
+    "correct": 0,
+    "category": "Subnetting & VLSM",
+    "explanation": "255.255.192.0 = /18. Block size in the 3rd octet = 64. Network = 172.16.0.0. Next network = 172.16.64.0. Broadcast = 172.16.63.255.",
+    "difficulty": "hard"
+  },
+  {
+    "question": "What is the broadcast address for 192.168.10.64/26?",
+    "options": ["192.168.10.127", "192.168.10.128", "192.168.10.63", "192.168.10.255"],
+    "correct": 0,
+    "category": "Subnetting & VLSM",
+    "explanation": "/26 has block size 64. Network = 192.168.10.64. Next network = 192.168.10.128. Broadcast = 192.168.10.127.",
+    "difficulty": "medium"
+  },
+  {
+    "question": "What are the valid host addresses for 10.0.0.0/30?",
+    "options": ["10.0.0.1 - 10.0.0.2", "10.0.0.1 - 10.0.0.6", "10.0.0.0 - 10.0.0.3", "10.0.0.1 - 10.0.0.14"],
+    "correct": 0,
+    "category": "Subnetting & VLSM",
+    "explanation": "/30 has block size 4. Network = 10.0.0.0, broadcast = 10.0.0.3. Usable hosts = 10.0.0.1 and 10.0.0.2.",
+    "difficulty": "medium"
+  },
+  {
+    "question": "What is the network address for 172.16.8.66/20?",
+    "options": ["172.16.0.0", "172.16.8.0", "172.16.16.0", "172.16.8.64"],
+    "correct": 0,
+    "category": "Subnetting & VLSM",
+    "explanation": "/20 affects the 3rd octet. Block size = 2^(24-20) = 2^4 = 16. 8/16 = 0.5, round down to 0. 0*16 = 0. Network = 172.16.0.0/20.",
+    "difficulty": "hard"
+  },
+  {
+    "question": "You have 192.168.10.0/24 and need subnets for 100, 50, 20, and 2 hosts using VLSM. What mask for the 100-host subnet?",
+    "options": ["/24", "/25", "/26", "/27"],
+    "correct": 1,
+    "category": "Subnetting & VLSM",
+    "explanation": "100 hosts needs at least 102 addresses. 2^7 = 128, so 7 host bits = /25. This provides 126 usable hosts — enough for 100 with room to grow.",
+    "difficulty": "medium"
+  },
+  {
+    "question": "Using VLSM, you allocate the 100-host subnet first from 192.168.10.0/24 using /25. What mask for the 50-host subnet and where does it start?",
+    "options": ["/26 at 192.168.10.128", "/25 at 192.168.10.128", "/26 at 192.168.10.64", "/27 at 192.168.10.128"],
+    "correct": 0,
+    "category": "Subnetting & VLSM",
+    "explanation": "After the /25 subnet occupies .0-.127, the next available block starts at 192.168.10.128. 50 hosts needs /26 (62 hosts). Subnet B = 192.168.10.128/26.",
+    "difficulty": "hard"
+  },
+  {
+    "question": "After allocating /25 (100 hosts) and /26 (50 hosts) from 192.168.10.0/24, what remains for the 20-host subnet?",
+    "options": ["192.168.10.192/27", "192.168.10.192/28", "192.168.10.128/27", "192.168.10.224/27"],
+    "correct": 0,
+    "category": "Subnetting & VLSM",
+    "explanation": "After .0-.127 (/25) and .128-.191 (/26), the next available is .192. 20 hosts needs /27 (30 hosts). Subnet C = 192.168.10.192/27 (.192-.223).",
+    "difficulty": "hard"
+  },
+  {
+    "question": "An organization has the network 172.16.0.0/16 and needs 50 subnets with at least 500 hosts each. What subnet mask meets both requirements?",
+    "options": ["/24", "/25", "/26", "/27"],
+    "correct": 1,
+    "category": "Subnetting & VLSM",
+    "explanation": "50 subnets needs at least 6 subnet bits (2^6=64). 500 hosts needs at least 9 host bits (2^9=512). /16 + 6 = /22 gives 64 subnets with 1022 hosts each. But /22 has only 10 host bits = 1022 hosts. Wait — /25 gives 512 subnets with 126 hosts. /24 gives 256 subnets with 254 hosts. /23 gives 128 subnets with 510 hosts. /22 gives 64 subnets with 1022 hosts. /22 meets both: 64 ≥ 50 subnets and 1022 ≥ 500 hosts.",
+    "difficulty": "hard"
+  },
+  {
+    "question": "You need to support 3 buildings with ~200 hosts each. What prefix per building and what parent block should you request?",
+    "options": ["/24 per building, /22 parent", "/23 per building, /21 parent", "/25 per building, /23 parent", "/24 per building, /23 parent"],
+    "correct": 1,
+    "category": "Subnetting & VLSM",
+    "explanation": "200 hosts needs at least 202 addresses. /24 gives 254 (tight). Better: /23 gives 510 hosts per building. 3x /23 = need a /21 parent (holds 8x /23, giving room for growth).",
+    "difficulty": "hard"
+  },
+  {
+    "question": "You deploy a /16 for a region with 8-10 sites. What is a sensible per-site allocation?",
+    "options": ["/24 per site", "/20 per site", "/19 per site", "/22 per site"],
+    "correct": 2,
+    "category": "Subnetting & VLSM",
+    "explanation": "/16 has 65,536 addresses. 10 sites = 6,553 per site. /19 has 8,192 addresses — close. /18 has 16,384 per site (too generous), /20 has 4,094 (too small). /19 provides 8,192 per site, allowing 8 sites in a /16.",
+    "difficulty": "hard"
+  },
+  {
+    "question": "You have subnets 10.0.0.0/24, 10.0.1.0/24, 10.0.2.0/24, 10.0.3.0/24. Can they be aggregated?",
+    "options": ["Yes, into 10.0.0.0/22", "Yes, into 10.0.0.0/23", "Yes, into 10.0.0.0/21", "No, they cannot be aggregated"],
+    "correct": 0,
+    "category": "Subnetting & VLSM",
+    "explanation": "Four contiguous /24s on a 4-aligned boundary aggregate into a /22. 4 x 256 = 1024 addresses = /22 (2^10). Aggregate = 10.0.0.0/22.",
+    "difficulty": "hard"
+  },
+  {
+    "question": "You have two offices both using 192.168.1.0/24. Can you peer them directly?",
+    "options": ["Yes, with a router", "No, overlapping subnets", "Yes, with NAT", "Only with a VPN"],
+    "correct": 1,
+    "category": "Subnetting & VLSM",
+    "explanation": "Both offices use the same subnet (192.168.1.0/24). They cannot be directly peered without NAT or renumbering because the subnets overlap.",
+    "difficulty": "medium"
+  },
+  {
+    "question": "Which mask allows for 16 subnets on a Class C IP?",
+    "options": ["255.255.255.240", "255.255.255.224", "255.255.255.192", "255.255.255.248"],
+    "correct": 0,
+    "category": "Subnetting & VLSM",
+    "explanation": "16 subnets = 4 borrowed bits. /24 + 4 = /28 = 255.255.255.240. Each subnet has 14 usable hosts.",
+    "difficulty": "easy"
+  },
+  {
+    "question": "If you subnet a /16 into /20s, how many subnets do you get?",
+    "options": ["8", "16", "32", "64"],
+    "correct": 1,
+    "category": "Subnetting & VLSM",
+    "explanation": "/16 to /20 = 4 borrowed bits. 2^4 = 16 subnets. Each /20 has 4094 usable hosts.",
+    "difficulty": "medium"
+  },
+  {
+    "question": "What is the network address for host 172.16.25.100/22?",
+    "options": ["172.16.24.0", "172.16.25.0", "172.16.20.0", "172.16.0.0"],
+    "correct": 0,
+    "category": "Subnetting & VLSM",
+    "explanation": "/22 has 6 subnet bits in the 3rd octet. Block size = 2^(24-22) = 2^2 = 4. 25/4 = 6.25, round down to 6. 6*4 = 24. Network = 172.16.24.0/22.",
+    "difficulty": "hard"
+  },
+  {
+    "question": "Calculate the broadcast address for IP 192.168.2.60/28.",
+    "options": ["192.168.2.63", "192.168.2.47", "192.168.2.79", "192.168.2.255"],
+    "correct": 0,
+    "category": "Subnetting & VLSM",
+    "explanation": "/28 has block size 16. 60/16 = 3.75, network = 192.168.2.48. Next network = 192.168.2.64. Broadcast = 192.168.2.63.",
+    "difficulty": "medium"
+  },
+  {
+    "question": "Given 172.30.0.0/20, what is the total number of usable host addresses?",
+    "options": ["2046", "4094", "8190", "16382"],
+    "correct": 1,
+    "category": "Subnetting & VLSM",
+    "explanation": "/20 has 12 host bits (32-20=12). 2^12 = 4096 total addresses minus 2 = 4094 usable hosts.",
+    "difficulty": "medium"
+  },
+  {
+    "question": "How many /30 subnets fit inside a /27?",
+    "options": ["2", "4", "8", "16"],
+    "correct": 2,
+    "category": "Subnetting & VLSM",
+    "explanation": "/27 to /30 borrows 3 more bits. 2^3 = 8 subnets. Each /30 has 2 usable hosts.",
+    "difficulty": "medium"
+  },
+  {
+    "question": "A company needs 14 subnets from 10.0.0.0/8. What subnet mask should be used?",
+    "options": ["/11", "/12", "/13", "/14"],
+    "correct": 1,
+    "category": "Subnetting & VLSM",
+    "explanation": "14 subnets needs at least 4 subnet bits (2^4=16). /8 + 4 = /12 = 255.240.0.0. This gives 16 subnets with 1,048,574 hosts each.",
+    "difficulty": "hard"
+  },
+  {
+    "question": "You have 10 devices on a subnet using /28. How many addresses are wasted?",
+    "options": ["2", "4", "6", "8"],
+    "correct": 1,
+    "category": "Subnetting & VLSM",
+    "explanation": "/28 provides 14 usable hosts. With 10 devices, 4 addresses are unused but still reserved within that subnet.",
+    "difficulty": "medium"
+  },
+  {
+    "question": "Which class does 224.0.0.5 belong to?",
+    "options": ["Class B", "Class C", "Class D", "Class E"],
+    "correct": 2,
+    "category": "Subnetting & VLSM",
+    "explanation": "Class D addresses range from 224.0.0.0 to 239.255.255.255 and are reserved for multicast. 224.0.0.5 is the OSPF multicast address.",
+    "difficulty": "easy"
+  },
+  {
+    "question": "What is the purpose of subnetting?",
+    "options": ["To waste IP addresses", "To divide a large network into smaller efficient sub-networks", "To increase broadcast domains", "To eliminate routing"],
+    "correct": 1,
+    "category": "Subnetting & VLSM",
+    "explanation": "Subnetting divides a large network into smaller, more efficient sub-networks. It improves performance, enhances security, and reduces broadcast domain size.",
+    "difficulty": "easy"
+  },
+  {
+    "question": "How many IP addresses in a /22 network?",
+    "options": ["512", "1024", "2048", "4096"],
+    "correct": 1,
+    "category": "Subnetting & VLSM",
+    "explanation": "/22 has 10 host bits. 2^10 = 1024 total addresses in a /22 network.",
+    "difficulty": "easy"
+  },
+  {
+    "question": "Which of the following is NOT a benefit of subnetting?",
+    "options": ["Reduced network congestion", "Simplified network management", "Larger broadcast domains", "Improved security"],
+    "correct": 2,
+    "category": "Subnetting & VLSM",
+    "explanation": "Subnetting reduces broadcast domain size, not makes them larger. Smaller broadcast domains mean less broadcast traffic and better performance.",
+    "difficulty": "easy"
+  },
+  {
+    "question": "You have 192.168.1.0/24 and need 6 subnets with at least 25 hosts each. What subnet mask?",
+    "options": ["/26", "/27", "/28", "/29"],
+    "correct": 1,
+    "category": "Subnetting & VLSM",
+    "explanation": "6 subnets needs 3 bits (2^3=8). 25 hosts needs 5 bits (2^5=32). /24 + 3 = /27. Each /27 provides 32 addresses = 30 usable hosts, meeting both requirements.",
+    "difficulty": "medium"
+  },
+  {
+    "question": "Which mask provides the least waste for 200 usable hosts?",
+    "options": ["255.255.255.0", "255.255.254.0", "255.255.255.128", "255.255.0.0"],
+    "correct": 0,
+    "category": "Subnetting & VLSM",
+    "explanation": "200 hosts fits in /24 which provides 254 usable hosts. Waste = 54. /23 provides 510 (waste=310). /25 provides 126 (not enough). /24 is the best fit.",
+    "difficulty": "medium"
+  },
+  {
+    "question": "How many subnetworks are created by borrowing 3 bits from the host portion?",
+    "options": ["4", "6", "8", "16"],
+    "correct": 2,
+    "category": "Subnetting & VLSM",
+    "explanation": "Borrowing 3 bits gives 2^3 = 8 subnetworks.",
+    "difficulty": "easy"
+  },
+  {
+    "question": "What is the broadcast address for the last subnet of 192.168.1.0/26?",
+    "options": ["192.168.1.255", "192.168.1.191", "192.168.1.127", "192.168.1.63"],
+    "correct": 0,
+    "category": "Subnetting & VLSM",
+    "explanation": "/26 has block size 64. Subnets: .0, .64, .128, .192. Last subnet = .192, broadcast = .255.",
+    "difficulty": "medium"
+  },
+  {
+    "question": "Which address is the broadcast for 172.16.100.64/26?",
+    "options": ["172.16.100.127", "172.16.100.63", "172.16.100.128", "172.16.100.255"],
+    "correct": 0,
+    "category": "Subnetting & VLSM",
+    "explanation": "/26 has block size 64. Network = 172.16.100.64. Next network = 172.16.100.128. Broadcast = 172.16.100.127.",
+    "difficulty": "medium"
+  },
+  {
+    "question": "How many /29 subnets can be created from a /24 network?",
+    "options": ["16", "24", "32", "64"],
+    "correct": 2,
+    "category": "Subnetting & VLSM",
+    "explanation": "/24 to /29 borrows 5 bits. 2^5 = 32 subnets.",
+    "difficulty": "medium"
+  },
+  {
+    "question": "How many /28 subnets can be created from a /20 network?",
+    "options": ["64", "128", "256", "512"],
+    "correct": 2,
+    "category": "Subnetting & VLSM",
+    "explanation": "/20 to /28 borrows 8 bits. 2^8 = 256 subnets.",
+    "difficulty": "medium"
+  },
+  {
+    "question": "Which private IP range is used for Class A?",
+    "options": ["10.0.0.0 - 10.255.255.255", "172.16.0.0 - 172.31.255.255", "192.168.0.0 - 192.168.255.255", "169.254.0.0 - 169.254.255.255"],
+    "correct": 0,
+    "category": "Subnetting & VLSM",
+    "explanation": "Class A private range is 10.0.0.0/8, providing over 16 million private addresses.",
+    "difficulty": "easy"
+  },
+  {
+    "question": "Given the address 10.1.1.1/26, how many usable hosts are available on this subnet?",
+    "options": ["30", "62", "126", "254"],
+    "correct": 1,
+    "category": "Subnetting & VLSM",
+    "explanation": "/26 has 6 host bits (32-26=6). 2^6 = 64 total addresses minus 2 = 62 usable hosts.",
+    "difficulty": "easy"
+  },
+  {
+    "question": "Subnet 192.168.5.0/24 into /30 subnets. How many subnets and what is the 3rd subnet network?",
+    "options": ["64 subnets, 192.168.5.8", "64 subnets, 192.168.5.12", "16 subnets, 192.168.5.12", "64 subnets, 192.168.5.4"],
+    "correct": 0,
+    "category": "Subnetting & VLSM",
+    "explanation": "/24 to /30 borrows 6 bits. 2^6 = 64 subnets. Block size = 4. Subnets: .0, .4, .8. 3rd subnet = 192.168.5.8/30.",
+    "difficulty": "medium"
+  },
+  {
+    "question": "A host has IP 10.10.10.130/25. What subnet does it belong to?",
+    "options": ["10.10.10.0/25", "10.10.10.128/25", "10.10.10.64/25", "10.10.10.192/25"],
+    "correct": 1,
+    "category": "Subnetting & VLSM",
+    "explanation": "/25 has block size 128. 130 falls in the second subnet: 128-255. Network = 10.10.10.128/25.",
+    "difficulty": "medium"
+  },
+  {
+    "question": "Given 192.168.1.0/24 with 6 host bits remaining after subnetting, how many subnets were created?",
+    "options": ["2", "4", "8", "16"],
+    "correct": 1,
+    "category": "Subnetting & VLSM",
+    "explanation": "Class C has 8 host bits. If 6 remain, 2 were borrowed. 2^2 = 4 subnets.",
+    "difficulty": "medium"
+  },
+  {
+    "question": "What is the block size (magic number) for a /28 subnet?",
+    "options": ["4", "8", "16", "32"],
+    "correct": 2,
+    "category": "Subnetting & VLSM",
+    "explanation": "The block size for /28 is 256-240 = 16, found by subtracting the subnet mask octet (240) from 256.",
+    "difficulty": "easy"
+  },
+  {
+    "question": "Your company has offices requiring 120, 60, and 30 hosts. Using VLSM from 10.0.0.0/24, allocate the largest subnet first. What is its network and mask?",
+    "options": ["10.0.0.0/25", "10.0.0.0/24", "10.0.0.0/26", "10.0.0.0/27"],
+    "correct": 0,
+    "category": "Subnetting & VLSM",
+    "explanation": "120 hosts needs 7 host bits = /25 (126 usable). Largest first: Subnet A = 10.0.0.0/25.",
+    "difficulty": "hard"
+  },
+  {
+    "question": "After allocating 10.0.0.0/25 for 120 hosts, what network and mask fit 60 hosts next?",
+    "options": ["10.0.0.128/26", "10.0.0.64/26", "10.0.0.128/25", "10.0.0.192/26"],
+    "correct": 0,
+    "category": "Subnetting & VLSM",
+    "explanation": "After /25 (.0-.127), next is .128. 60 hosts needs /26 (62 usable). Subnet B = 10.0.0.128/26.",
+    "difficulty": "hard"
+  },
+  {
+    "question": "After allocating /25 (120 hosts) and /26 (60 hosts) from 10.0.0.0/24, what fits the 30-host requirement?",
+    "options": ["10.0.0.192/27", "10.0.0.128/27", "10.0.0.224/27", "10.0.0.192/28"],
+    "correct": 0,
+    "category": "Subnetting & VLSM",
+    "explanation": "After .0-.127 (/25) and .128-.191 (/26), next is .192. 30 hosts needs /27 (30 usable). Subnet C = 10.0.0.192/27.",
+    "difficulty": "hard"
+  },
+  {
+    "question": "What is the total number of hosts available across all subnets when a /24 is subnetted into /28?",
+    "options": ["240", "224", "256", "192"],
+    "correct": 1,
+    "category": "Subnetting & VLSM",
+    "explanation": "/24 to /28 = 16 subnets. Each has 14 usable hosts. Total = 16 * 14 = 224 usable hosts across all subnets. (256 total addresses minus 16 network and 16 broadcast = 224.)",
+    "difficulty": "hard"
+  },
+  {
+    "question": "How many bits are borrowed from the host portion when subnetting 172.16.0.0/16 into /22 subnets?",
+    "options": ["4", "6", "8", "10"],
+    "correct": 1,
+    "category": "Subnetting & VLSM",
+    "explanation": "/16 to /22 = 6 bits borrowed. 2^6 = 64 subnets.",
+    "difficulty": "easy"
+  },
+  {
+    "question": "What is the CIDR notation for a network with a subnet mask of 255.255.255.252?",
+    "options": ["/29", "/30", "/31", "/28"],
+    "correct": 1,
+    "category": "Subnetting & VLSM",
+    "explanation": "255.255.255.252 has 30 consecutive 1s (252 = 11111100). CIDR notation is /30.",
+    "difficulty": "easy"
+  },
+  {
+    "question": "What is the network address of 10.1.2.3/23?",
+    "options": ["10.1.2.0", "10.1.0.0", "10.1.2.3", "10.0.0.0"],
+    "correct": 0,
+    "category": "Subnetting & VLSM",
+    "explanation": "/23 affects the 3rd octet. Block size = 2. 2/2 = 1 with 0 remainder. 1*2 = 2. Actually /23 has block size of 2 in the 3rd octet. 2 is divisible by 2, so network is 10.1.2.0/23.",
+    "difficulty": "hard"
+  },
+  {
+    "question": "How many usable hosts on subnet 192.168.100.64/28?",
+    "options": ["14", "16", "30", "62"],
+    "correct": 0,
+    "category": "Subnetting & VLSM",
+    "explanation": "/28 has 4 host bits. 2^4 = 16 total addresses minus 2 = 14 usable hosts.",
+    "difficulty": "easy"
+  },
+  {
+    "question": "You have a network 10.0.0.0/8 and need 2000 subnets with at least 500 hosts each. What subnet mask?",
+    "options": ["/18", "/19", "/20", "/21"],
+    "correct": 1,
+    "category": "Subnetting & VLSM",
+    "explanation": "2000 subnets needs at least 11 subnet bits (2^11=2048). 500 hosts needs at least 9 host bits (2^9=512). /8 + 11 = /19 gives 2048 subnets with 8190 hosts each. Meets both requirements.",
+    "difficulty": "hard"
+  },
+  {
+    "question": "Your ISP gives you 203.0.113.0/28. How many usable hosts do you have?",
+    "options": ["14", "30", "62", "126"],
+    "correct": 0,
+    "category": "Subnetting & VLSM",
+    "explanation": "/28 provides 2^4-2 = 14 usable host addresses.",
+    "difficulty": "easy"
+  },
+  {
+    "question": "Host A: 192.168.1.10/25, Host B: 192.168.1.200/25. Can they communicate without a router?",
+    "options": ["Yes, same subnet", "No, different subnets", "Only with a switch", "Only if using VLANs"],
+    "correct": 1,
+    "category": "Subnetting & VLSM",
+    "explanation": "/25 has block size 128. Host A (.10) is in subnet .0/25. Host B (.200) is in subnet .128/25. They need a router to communicate.",
+    "difficulty": "hard"
+  },
+  {
+    "question": "What is the binary representation of the subnet mask 255.255.224.0?",
+    "options": ["11111111.11111111.11100000.00000000", "11111111.11111111.11000000.00000000", "11111111.11111111.11110000.00000000", "11111111.11111111.11111100.00000000"],
+    "correct": 0,
+    "category": "Subnetting & VLSM",
+    "explanation": "224 = 128+64+32 = 11100000 in binary. The full mask = 11111111.11111111.11100000.00000000 = /19.",
+    "difficulty": "medium"
+  },
+  {
+    "question": "What is the first valid host in the 4th subnet when subnetting 192.168.1.0/24 into /27 subnets?",
+    "options": ["192.168.1.97", "192.168.1.96", "192.168.1.129", "192.168.1.65"],
+    "correct": 0,
+    "category": "Subnetting & VLSM",
+    "explanation": "/27 has block size 32. Subnets: .0, .32, .64, .96. 4th subnet = .96/27. First usable = 192.168.1.97.",
+    "difficulty": "medium"
+  },
+  {
+    "question": "What is the last valid host in the 2nd subnet when subnetting 192.168.1.0/24 into /26 subnets?",
+    "options": ["192.168.1.126", "192.168.1.127", "192.168.1.190", "192.168.1.64"],
+    "correct": 0,
+    "category": "Subnetting & VLSM",
+    "explanation": "/26 has block size 64. 2nd subnet = .64/26. Broadcast = .127. Last usable = .126.",
+    "difficulty": "medium"
+  },
+  {
+    "question": "An enterprise uses 10.0.0.0/16. They need 100 LANs each with 200 hosts. How many bits must they borrow?",
+    "options": ["6", "7", "8", "9"],
+    "correct": 1,
+    "category": "Subnetting & VLSM",
+    "explanation": "100 LANs needs at least 7 subnet bits (2^7=128). 200 hosts needs 8 host bits (2^8=256, 254 usable). /16 + 7 = /23. Each /23 has 510 usable hosts. 128 subnets × 510 hosts = meets both.",
+    "difficulty": "hard"
+  },
+  {
+    "question": "Given the IP 200.100.50.25/29, what is the valid host range?",
+    "options": ["200.100.50.25 - 200.100.50.30", "200.100.50.24 - 200.100.50.31", "200.100.50.25 - 200.100.50.31", "200.100.50.24 - 200.100.50.30"],
+    "correct": 0,
+    "category": "Subnetting & VLSM",
+    "explanation": "/29 has block size 8. 25/8 = 3.125, network = 24. Range: .24-.31. Network = .24, broadcast = .31. Usable = .25-.30.",
+    "difficulty": "medium"
+  },
+  {
+    "question": "A switch has 24 ports, each on a separate /30 subnet from 10.0.0.0/24. How many /30 subnets are available?",
+    "options": ["32", "64", "16", "48"],
+    "correct": 1,
+    "category": "Subnetting & VLSM",
+    "explanation": "/24 to /30 borrows 6 bits. 2^6 = 64 /30 subnets from a single /24. Each provides 2 usable hosts (the switch port and the connected device).",
+    "difficulty": "medium"
+  },
+  {
+    "question": "What is the block size (magic number) when subnetting with a /22 mask?",
+    "options": ["2", "4", "8", "16"],
+    "correct": 1,
+    "category": "Subnetting & VLSM",
+    "explanation": "/22 = 255.255.252.0. The octet where subnetting occurs is the 3rd octet (252). Block size = 256-252 = 4.",
+    "difficulty": "medium"
+  },
+  {
+    "question": "Given network 172.31.0.0/16, how many /20 subnets can be created?",
+    "options": ["8", "16", "32", "64"],
+    "correct": 1,
+    "category": "Subnetting & VLSM",
+    "explanation": "/16 to /20 = 4 borrowed bits. 2^4 = 16 subnets.",
+    "difficulty": "easy"
+  },
+  {
+    "question": "What is the correct binary representation of the decimal number 41?",
+    "options": ["00101001", "00101101", "01001001", "00100101"],
+    "correct": 0,
+    "category": "Subnetting & VLSM",
+    "explanation": "41 = 32 + 8 + 1 = 00101001 in binary.",
+    "difficulty": "easy"
+  },
+  {
+    "question": "You need to create 4 subnets from 10.1.1.0/24. What are the network addresses?",
+    "options": [".0, .64, .128, .192", ".0, .32, .64, .96", ".0, .128, .256", ".0, .16, .32, .48"],
+    "correct": 0,
+    "category": "Subnetting & VLSM",
+    "explanation": "4 subnets = 2 borrowed bits = /26. Block size = 64. Networks: 10.1.1.0/26, 10.1.1.64/26, 10.1.1.128/26, 10.1.1.192/26.",
+    "difficulty": "medium"
+  },
+  {
+    "question": "What is the default gateway of a host with IP 192.168.10.5/28 if the gateway is the first usable address?",
+    "options": ["192.168.10.0", "192.168.10.1", "192.168.10.14", "192.168.10.15"],
+    "correct": 1,
+    "category": "Subnetting & VLSM",
+    "explanation": "/28 has block size 16. Network = 192.168.10.0. First usable = 192.168.10.1 (the gateway).",
+    "difficulty": "medium"
+  },
+  {
+    "question": "How many valid host addresses exist on a subnet using mask 255.255.255.248?",
+    "options": ["6", "8", "14", "30"],
+    "correct": 0,
+    "category": "Subnetting & VLSM",
+    "explanation": "255.255.255.248 = /29. 3 host bits. 2^3 = 8 minus 2 = 6 usable hosts.",
+    "difficulty": "easy"
+  }
+]

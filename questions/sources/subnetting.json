@@ -1,0 +1,466 @@
+[
+  {
+    "question": "What is the dotted decimal subnet mask for a /25 prefix?",
+    "options": ["255.255.255.0", "255.255.255.128", "255.255.255.192", "255.255.255.224"],
+    "correct": 1,
+    "category": "Subnetting",
+    "explanation": "A /25 prefix has 25 network bits and 7 host bits. The 25th bit falls in the 4th octet (128), giving 255.255.255.128.",
+    "difficulty": "easy"
+  },
+  {
+    "question": "What is the dotted decimal subnet mask for a /26 prefix?",
+    "options": ["255.255.255.128", "255.255.255.192", "255.255.255.224", "255.255.255.240"],
+    "correct": 1,
+    "category": "Subnetting",
+    "explanation": "A /26 prefix has 26 network bits. In the 4th octet: 128+64=192. So the mask is 255.255.255.192.",
+    "difficulty": "easy"
+  },
+  {
+    "question": "What is the dotted decimal subnet mask for a /27 prefix?",
+    "options": ["255.255.255.192", "255.255.255.224", "255.255.255.240", "255.255.255.248"],
+    "correct": 1,
+    "category": "Subnetting",
+    "explanation": "A /27 prefix has 27 network bits. In the 4th octet: 128+64+32=224. So the mask is 255.255.255.224.",
+    "difficulty": "easy"
+  },
+  {
+    "question": "What is the dotted decimal subnet mask for a /28 prefix?",
+    "options": ["255.255.255.224", "255.255.255.240", "255.255.255.248", "255.255.255.252"],
+    "correct": 1,
+    "category": "Subnetting",
+    "explanation": "A /28 prefix has 28 network bits. In the 4th octet: 128+64+32+16=240. So the mask is 255.255.255.240.",
+    "difficulty": "easy"
+  },
+  {
+    "question": "What is the dotted decimal subnet mask for a /29 prefix?",
+    "options": ["255.255.255.240", "255.255.255.248", "255.255.255.252", "255.255.255.254"],
+    "correct": 1,
+    "category": "Subnetting",
+    "explanation": "A /29 prefix has 29 network bits. In the 4th octet: 128+64+32+16+8=248. So the mask is 255.255.255.248.",
+    "difficulty": "easy"
+  },
+  {
+    "question": "What is the dotted decimal subnet mask for a /30 prefix?",
+    "options": ["255.255.255.248", "255.255.255.252", "255.255.255.254", "255.255.255.255"],
+    "correct": 1,
+    "category": "Subnetting",
+    "explanation": "A /30 prefix has 30 network bits. In the 4th octet: 128+64+32+16+8+4=252. So the mask is 255.255.255.252.",
+    "difficulty": "easy"
+  },
+  {
+    "question": "What CIDR prefix length corresponds to the subnet mask 255.255.255.192?",
+    "options": ["/24", "/25", "/26", "/27"],
+    "correct": 2,
+    "category": "Subnetting",
+    "explanation": "255.255.255.192 in binary has 26 ones (192 = 128+64 = 11000000). So the prefix is /26.",
+    "difficulty": "easy"
+  },
+  {
+    "question": "What CIDR prefix length corresponds to the subnet mask 255.255.255.240?",
+    "options": ["/26", "/27", "/28", "/29"],
+    "correct": 2,
+    "category": "Subnetting",
+    "explanation": "255.255.255.240 in binary has 28 ones (240 = 128+64+32+16 = 11110000). So the prefix is /28.",
+    "difficulty": "easy"
+  },
+  {
+    "question": "What CIDR prefix length corresponds to the subnet mask 255.255.255.248?",
+    "options": ["/27", "/28", "/29", "/30"],
+    "correct": 2,
+    "category": "Subnetting",
+    "explanation": "255.255.255.248 in binary has 29 ones (248 = 11111000). So the prefix is /29.",
+    "difficulty": "easy"
+  },
+  {
+    "question": "What CIDR prefix length corresponds to the subnet mask 255.255.254.0?",
+    "options": ["/22", "/23", "/24", "/25"],
+    "correct": 1,
+    "category": "Subnetting",
+    "explanation": "255.255.254.0 means 255.255.11111110.0 — that is 23 ones. So the prefix is /23.",
+    "difficulty": "easy"
+  },
+  {
+    "question": "How many usable host addresses are available on a /25 subnet?",
+    "options": ["126", "128", "254", "256"],
+    "correct": 0,
+    "category": "Subnetting",
+    "explanation": "A /25 has 7 host bits. 2^7 = 128 total addresses minus 2 (network and broadcast) = 126 usable hosts.",
+    "difficulty": "easy"
+  },
+  {
+    "question": "How many usable host addresses are available on a /27 subnet?",
+    "options": ["14", "30", "62", "126"],
+    "correct": 1,
+    "category": "Subnetting",
+    "explanation": "A /27 has 5 host bits. 2^5 = 32 minus 2 = 30 usable hosts.",
+    "difficulty": "easy"
+  },
+  {
+    "question": "How many usable host addresses are available on a /29 subnet?",
+    "options": ["2", "6", "14", "30"],
+    "correct": 1,
+    "category": "Subnetting",
+    "explanation": "A /29 has 3 host bits. 2^3 = 8 minus 2 = 6 usable hosts.",
+    "difficulty": "easy"
+  },
+  {
+    "question": "How many usable host addresses are available on a /30 subnet?",
+    "options": ["0", "2", "4", "6"],
+    "correct": 1,
+    "category": "Subnetting",
+    "explanation": "A /30 has 2 host bits. 2^2 = 4 minus 2 = 2 usable hosts. This is the typical mask for point-to-point links.",
+    "difficulty": "easy"
+  },
+  {
+    "question": "What is the network address for the host 192.168.1.37 with a /27 subnet mask?",
+    "options": ["192.168.1.0", "192.168.1.32", "192.168.1.64", "192.168.1.96"],
+    "correct": 1,
+    "category": "Subnetting",
+    "explanation": "A /27 has a block size (magic number) of 32. 37 falls in the range 32-63. The network address is 192.168.1.32.",
+    "difficulty": "medium"
+  },
+  {
+    "question": "What is the network address for the host 172.16.5.130 with a /26 subnet mask?",
+    "options": ["172.16.5.0", "172.16.5.64", "172.16.5.128", "172.16.5.192"],
+    "correct": 2,
+    "category": "Subnetting",
+    "explanation": "A /26 has a block size of 64. 130 falls in the range 128-191. The network address is 172.16.5.128.",
+    "difficulty": "medium"
+  },
+  {
+    "question": "What is the network address for the host 10.10.10.77 with a /28 subnet mask?",
+    "options": ["10.10.10.64", "10.10.10.72", "10.10.10.80", "10.10.10.96"],
+    "correct": 0,
+    "category": "Subnetting",
+    "explanation": "A /28 has a block size of 16. 77/16=4.8, so the network boundary is 4*16=64. The network address is 10.10.10.64.",
+    "difficulty": "medium"
+  },
+  {
+    "question": "What is the network address for the host 192.168.5.199 with a /25 subnet mask?",
+    "options": ["192.168.5.0", "192.168.5.128", "192.168.5.192", "192.168.5.255"],
+    "correct": 1,
+    "category": "Subnetting",
+    "explanation": "A /25 has a block size of 128 in the 4th octet. 199 falls in the range 128-255. The network address is 192.168.5.128.",
+    "difficulty": "medium"
+  },
+  {
+    "question": "What is the broadcast address for the host 192.168.1.37 with a /27 subnet mask?",
+    "options": ["192.168.1.31", "192.168.1.63", "192.168.1.95", "192.168.1.127"],
+    "correct": 1,
+    "category": "Subnetting",
+    "explanation": "The network address is 192.168.1.32 (block size 32). Broadcast is the next network minus 1: 192.168.1.63.",
+    "difficulty": "medium"
+  },
+  {
+    "question": "What is the broadcast address for the host 172.16.5.130 with a /26 subnet mask?",
+    "options": ["172.16.5.127", "172.16.5.191", "172.16.5.255", "172.16.5.129"],
+    "correct": 1,
+    "category": "Subnetting",
+    "explanation": "The network address is 172.16.5.128 (block size 64). Broadcast is the next network minus 1: 172.16.5.191.",
+    "difficulty": "medium"
+  },
+  {
+    "question": "What is the broadcast address for the host 10.0.0.55 with a /28 subnet mask?",
+    "options": ["10.0.0.63", "10.0.0.47", "10.0.0.79", "10.0.0.127"],
+    "correct": 0,
+    "category": "Subnetting",
+    "explanation": "The network address is 10.0.0.48 (block size 16, 48 is multiple of 16 below 55). Broadcast is 10.0.0.63.",
+    "difficulty": "medium"
+  },
+  {
+    "question": "What is the first usable host address on the subnet containing 192.168.1.37/27?",
+    "options": ["192.168.1.1", "192.168.1.32", "192.168.1.33", "192.168.1.34"],
+    "correct": 2,
+    "category": "Subnetting",
+    "explanation": "The network address is 192.168.1.32. The first usable host is network + 1 = 192.168.1.33.",
+    "difficulty": "medium"
+  },
+  {
+    "question": "What is the last usable host address on the subnet containing 192.168.1.37/27?",
+    "options": ["192.168.1.61", "192.168.1.62", "192.168.1.63", "192.168.1.64"],
+    "correct": 1,
+    "category": "Subnetting",
+    "explanation": "The broadcast address is 192.168.1.63. The last usable host is broadcast - 1 = 192.168.1.62.",
+    "difficulty": "medium"
+  },
+  {
+    "question": "What is the first usable host address on the subnet containing 10.10.10.77/28?",
+    "options": ["10.10.10.1", "10.10.10.64", "10.10.10.65", "10.10.10.66"],
+    "correct": 2,
+    "category": "Subnetting",
+    "explanation": "The network address is 10.10.10.64. The first usable host is 10.10.10.65.",
+    "difficulty": "medium"
+  },
+  {
+    "question": "If you need to divide 192.168.1.0/24 into 4 equal-sized subnets, what subnet mask should you use?",
+    "options": ["/25", "/26", "/27", "/28"],
+    "correct": 1,
+    "category": "Subnetting",
+    "explanation": "4 subnets means borrowing 2 bits from the host portion. /24 + 2 = /26. Each subnet gets 64 addresses (62 usable).",
+    "difficulty": "medium"
+  },
+  {
+    "question": "If you need to divide 192.168.1.0/24 into 8 equal-sized subnets, what subnet mask should you use?",
+    "options": ["/25", "/26", "/27", "/28"],
+    "correct": 2,
+    "category": "Subnetting",
+    "explanation": "8 subnets means borrowing 3 bits. /24 + 3 = /27. Each subnet gets 32 addresses (30 usable).",
+    "difficulty": "medium"
+  },
+  {
+    "question": "If you need 30 hosts per subnet and you have 192.168.1.0/24, what subnet mask should you use?",
+    "options": ["/25", "/26", "/27", "/28"],
+    "correct": 2,
+    "category": "Subnetting",
+    "explanation": "30 hosts means you need at least 32 addresses (30 + 2 for network/broadcast). 2^5 = 32 so you need 5 host bits, meaning /27. Each /27 subnet provides exactly 30 usable hosts.",
+    "difficulty": "medium"
+  },
+  {
+    "question": "If you need 50 hosts per subnet and you have 192.168.1.0/24, what is the minimum subnet mask you can use?",
+    "options": ["/25", "/26", "/27", "/28"],
+    "correct": 1,
+    "category": "Subnetting",
+    "explanation": "50 hosts needs at least 52 addresses (50 + 2). 2^6 = 64, so you need 6 host bits = /26. Each /26 subnet provides 62 usable hosts.",
+    "difficulty": "medium"
+  },
+  {
+    "question": "What is the broadcast address of the subnet containing 192.168.1.0/30?",
+    "options": ["192.168.1.2", "192.168.1.3", "192.168.1.4", "192.168.1.255"],
+    "correct": 1,
+    "category": "Subnetting",
+    "explanation": "A /30 subnet has block size 4. The next network after .0 is .4, so broadcast is .3. Usable hosts are .1 and .2.",
+    "difficulty": "medium"
+  },
+  {
+    "question": "What is the wildcard mask for a /28 subnet?",
+    "options": ["0.0.0.15", "0.0.0.31", "0.0.0.63", "0.0.0.127"],
+    "correct": 0,
+    "category": "Subnetting",
+    "explanation": "Wildcard mask = NOT subnet mask. /28 = 255.255.255.240. Inverted: 255-255=0, 255-255=0, 255-255=0, 255-240=15. So wildcard = 0.0.0.15.",
+    "difficulty": "medium"
+  },
+  {
+    "question": "What is the wildcard mask for a /26 subnet?",
+    "options": ["0.0.0.15", "0.0.0.31", "0.0.0.63", "0.0.0.127"],
+    "correct": 2,
+    "category": "Subnetting",
+    "explanation": "Wildcard mask = NOT subnet mask. /26 = 255.255.255.192. 255-192=63. So wildcard = 0.0.0.63.",
+    "difficulty": "medium"
+  },
+  {
+    "question": "What is the wildcard mask for a /29 subnet?",
+    "options": ["0.0.0.7", "0.0.0.15", "0.0.0.31", "0.0.0.63"],
+    "correct": 0,
+    "category": "Subnetting",
+    "explanation": "Wildcard mask = NOT subnet mask. /29 = 255.255.255.248. 255-248=7. So wildcard = 0.0.0.7.",
+    "difficulty": "medium"
+  },
+  {
+    "question": "What is the wildcard mask for a /22 subnet?",
+    "options": ["0.0.3.255", "0.0.7.255", "0.0.15.255", "0.0.63.255"],
+    "correct": 0,
+    "category": "Subnetting",
+    "explanation": "/22 = 255.255.252.0. Invert: 255-255=0, 255-255=0, 255-252=3, 255-0=255. Wildcard = 0.0.3.255.",
+    "difficulty": "hard"
+  },
+  {
+    "question": "Which of the following is NOT a valid subnet mask?",
+    "options": ["255.255.255.224", "255.255.255.240", "255.255.255.250", "255.255.255.252"],
+    "correct": 2,
+    "category": "Subnetting",
+    "explanation": "Subnet masks must have contiguous 1s from the left. 250 = 11111010 in binary, which has a 0 between 1s, making it invalid.",
+    "difficulty": "medium"
+  },
+  {
+    "question": "You have 3 router point-to-point links. How many total IP addresses are wasted if you use /30 subnets for each?",
+    "options": ["0", "3", "6", "9"],
+    "correct": 0,
+    "category": "Subnetting",
+    "explanation": "A /30 subnet provides exactly 2 usable addresses, which is exactly what a point-to-point link needs. Zero waste.",
+    "difficulty": "hard"
+  },
+  {
+    "question": "What is the CIDR aggregation of the networks 192.168.0.0/24 and 192.168.1.0/24 into a single route?",
+    "options": ["192.168.0.0/22", "192.168.0.0/23", "192.168.0.0/24", "192.168.0.0/25"],
+    "correct": 1,
+    "category": "Subnetting",
+    "explanation": "192.168.0.0 and 192.168.1.0 differ in the 23rd bit. The common prefix is 23 bits. The aggregate is 192.168.0.0/23.",
+    "difficulty": "hard"
+  },
+  {
+    "question": "What is the CIDR aggregation of 10.0.0.0/24, 10.0.1.0/24, 10.0.2.0/24, and 10.0.3.0/24?",
+    "options": ["10.0.0.0/20", "10.0.0.0/21", "10.0.0.0/22", "10.0.0.0/23"],
+    "correct": 2,
+    "category": "Subnetting",
+    "explanation": "These four /24s are contiguous and cover 1024 addresses. 1024 = 2^10, so the aggregate prefix is /22 (32-10). The aggregate network is 10.0.0.0/22.",
+    "difficulty": "hard"
+  },
+  {
+    "question": "Can 192.168.2.0/24 and 192.168.3.0/24 be aggregated into a single /23 route?",
+    "options": ["Yes, into 192.168.2.0/23", "Yes, into 192.168.3.0/23", "No, they are not contiguous on a clean boundary", "No, they overlap"],
+    "correct": 0,
+    "category": "Subnetting",
+    "explanation": "192.168.2.0 and 192.168.3.0 are contiguous on a 2-aligned boundary (2 is even). A /23 contains exactly 2 /24s. The aggregate is 192.168.2.0/23.",
+    "difficulty": "hard"
+  },
+  {
+    "question": "You have 192.168.50.0/24 and need subnets that support 100, 50, and 20 hosts. Using VLSM, what subnet mask should be used for the 50-host subnet?",
+    "options": ["/25", "/26", "/27", "/28"],
+    "correct": 1,
+    "category": "Subnetting",
+    "explanation": "50 hosts → round up to 64 = 2^6. 6 host bits → /26 (32-6=26). A /26 gives 62 usable hosts, enough for 50 with room to grow.",
+    "difficulty": "hard"
+  },
+  {
+    "question": "Using VLSM, you allocate the 100-host subnet first from 192.168.50.0/24 using a /25. What is the next available starting address for the 50-host subnet?",
+    "options": ["192.168.50.64", "192.168.50.128", "192.168.50.192", "192.168.50.0"],
+    "correct": 1,
+    "category": "Subnetting",
+    "explanation": "A /25 subnet occupies 128 addresses: 192.168.50.0 to 192.168.50.127. The next available block starts at 192.168.50.128.",
+    "difficulty": "hard"
+  },
+  {
+    "question": "What subnet mask should be used for a point-to-point WAN link between two routers?",
+    "options": ["/29", "/30", "/31", "/32"],
+    "correct": 1,
+    "category": "Subnetting",
+    "explanation": "A point-to-point link needs exactly 2 usable addresses. A /30 provides exactly 2 usable hosts with zero waste. (/31 can also work with ip unnumbered but is less commonly used.)",
+    "difficulty": "medium"
+  },
+  {
+    "question": "An organization has the network 10.0.0.0/8 and needs 1000 subnets. What subnet mask should be used?",
+    "options": ["/16", "/17", "/18", "/19"],
+    "correct": 2,
+    "category": "Subnetting",
+    "explanation": "1000 subnets needs at least 10 subnet bits (2^10=1024). /8 + 10 = /18. Each subnet would have 2^14-2 = 16382 hosts.",
+    "difficulty": "hard"
+  },
+  {
+    "question": "How many /30 subnets can be created from a single /24 network?",
+    "options": ["16", "32", "64", "128"],
+    "correct": 2,
+    "category": "Subnetting",
+    "explanation": "A /24 has 8 host bits. A /30 uses 6 of those as subnet bits (30-24=6). 2^6 = 64 subnets. Each /30 has 2 usable hosts.",
+    "difficulty": "hard"
+  },
+  {
+    "question": "How many /28 subnets can be created from a /22 network?",
+    "options": ["16", "32", "64", "128"],
+    "correct": 2,
+    "category": "Subnetting",
+    "explanation": "A /22 has 10 host bits. A /28 uses 6 subnet bits (28-22=6). 2^6 = 64 subnets.",
+    "difficulty": "hard"
+  },
+  {
+    "question": "What is the maximum number of hosts you can have on a network using a /22 subnet mask?",
+    "options": ["510", "1022", "2046", "4094"],
+    "correct": 1,
+    "category": "Subnetting",
+    "explanation": "A /22 has 10 host bits (32-22=10). 2^10 = 1024 total addresses minus 2 = 1022 usable hosts.",
+    "difficulty": "medium"
+  },
+  {
+    "question": "What is the maximum number of hosts on a network using a /20 subnet mask?",
+    "options": ["1022", "2046", "4094", "8190"],
+    "correct": 2,
+    "category": "Subnetting",
+    "explanation": "A /20 has 12 host bits (32-20=12). 2^12 = 4096 total addresses minus 2 = 4094 usable hosts.",
+    "difficulty": "medium"
+  },
+  {
+    "question": "Your router has an interface with IP 192.168.1.65/26. Another interface has IP 192.168.1.130/26. Are these two interfaces on the same subnet?",
+    "options": ["Yes, they are on the same subnet", "No, they are on different subnets", "It depends on the router model", "Only if a switch connects them"],
+    "correct": 1,
+    "category": "Subnetting",
+    "explanation": "A /26 has block size 64. 192.168.1.65 is in the 192.168.1.64/26 subnet (range .64-.127). 192.168.1.130 is in the 192.168.1.128/26 subnet (range .128-.191). They are different subnets.",
+    "difficulty": "hard"
+  },
+  {
+    "question": "Host A has IP 10.1.1.20/24 and Host B has IP 10.1.2.20/24. Do they need a router to communicate?",
+    "options": ["No, they are on the same subnet", "Yes, they need a router", "Only if the subnet mask is changed", "No, they can communicate via ARP"],
+    "correct": 1,
+    "category": "Subnetting",
+    "explanation": "10.1.1.0/24 and 10.1.2.0/24 are different subnets (the 3rd octet differs). Communication between different subnets requires a router (or Layer 3 switch).",
+    "difficulty": "medium"
+  },
+  {
+    "question": "What is the subnet mask 255.255.255.0 in CIDR notation?",
+    "options": ["/16", "/20", "/24", "/28"],
+    "correct": 2,
+    "category": "Subnetting",
+    "explanation": "255.255.255.0 has 24 consecutive 1-bits. The CIDR notation is /24.",
+    "difficulty": "easy"
+  },
+  {
+    "question": "What is the decimal equivalent of the binary subnet mask 11111111.11111111.11111111.11100000?",
+    "options": ["255.255.255.192", "255.255.255.224", "255.255.255.240", "255.255.255.248"],
+    "correct": 1,
+    "category": "Subnetting",
+    "explanation": "11100000 in binary = 128+64+32 = 224. The mask is 255.255.255.224, which is a /27.",
+    "difficulty": "easy"
+  },
+  {
+    "question": "What is the binary equivalent of the subnet mask 255.255.255.240?",
+    "options": ["11111111.11111111.11111111.11100000", "11111111.11111111.11111111.11110000", "11111111.11111111.11111111.11111000", "11111111.11111111.11111111.11000000"],
+    "correct": 1,
+    "category": "Subnetting",
+    "explanation": "240 = 128+64+32+16 = 11110000 in binary. So the full mask is 11111111.11111111.11111111.11110000.",
+    "difficulty": "easy"
+  },
+  {
+    "question": "You need a subnet that supports exactly 14 usable hosts. What is the smallest subnet mask you can use?",
+    "options": ["/27", "/28", "/29", "/30"],
+    "correct": 1,
+    "category": "Subnetting",
+    "explanation": "14 usable + 2 = 16 total addresses needed. 2^4 = 16, so 4 host bits = /28. A /28 provides exactly 14 usable hosts.",
+    "difficulty": "medium"
+  },
+  {
+    "question": "What is the network address of 192.168.15.200/21?",
+    "options": ["192.168.8.0", "192.168.12.0", "192.168.15.0", "192.168.14.0"],
+    "correct": 0,
+    "category": "Subnetting",
+    "explanation": "A /21 has 5 subnet bits in the 3rd octet. Block size in the 3rd octet = 2^(24-21) = 2^3 = 8. 15/8 = 1.875, so round down to 1*8=8. Network = 192.168.8.0.",
+    "difficulty": "hard"
+  },
+  {
+    "question": "What is the broadcast address of 192.168.15.200/21?",
+    "options": ["192.168.15.255", "192.168.16.255", "192.168.14.255", "192.168.15.200"],
+    "correct": 0,
+    "category": "Subnetting",
+    "explanation": "Network is 192.168.8.0/21. Block size in 3rd octet is 8, so next network is 192.168.16.0. Broadcast = 192.168.15.255.",
+    "difficulty": "hard"
+  },
+  {
+    "question": "Your company is assigned 172.16.0.0/16. You need 500 subnets with at least 100 hosts each. What subnet mask meets both requirements?",
+    "options": ["/24", "/25", "/26", "/27"],
+    "correct": 1,
+    "category": "Subnetting",
+    "explanation": "500 subnets needs at least 9 subnet bits (2^9=512). /16+9=/25 gives 512 subnets with 7 host bits = 126 hosts each, satisfying both requirements.",
+    "difficulty": "hard"
+  },
+  {
+    "question": "Which of the following IP addresses can be assigned to a host in the 192.168.1.32/27 subnet?",
+    "options": ["192.168.1.32", "192.168.1.33", "192.168.1.63", "192.168.1.64"],
+    "correct": 1,
+    "category": "Subnetting",
+    "explanation": "The subnet 192.168.1.32/27 has range .32-.63. .32 is the network address, .63 is the broadcast. Usable hosts are .33-.62. Only 192.168.1.33 is a valid host.",
+    "difficulty": "medium"
+  },
+  {
+    "question": "How many bits are borrowed from the host portion when using a /26 mask on a class C network (192.168.1.0)?",
+    "options": ["1", "2", "3", "4"],
+    "correct": 1,
+    "category": "Subnetting",
+    "explanation": "Class C has a default mask of /24. /26 borrows 2 bits (26-24=2), creating 2^2=4 subnets of 64 addresses each.",
+    "difficulty": "easy"
+  },
+  {
+    "question": "What is the subnet mask for a /20 prefix?",
+    "options": ["255.255.240.0", "255.255.248.0", "255.255.252.0", "255.255.255.0"],
+    "correct": 0,
+    "category": "Subnetting",
+    "explanation": "A /20 has 20 network bits. The first 16 bits are 255.255. The remaining 4 bits are in the 3rd octet: 128+64+32+16=240. So the mask is 255.255.240.0.",
+    "difficulty": "medium"
+  }
+]

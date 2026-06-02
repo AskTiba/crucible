@@ -33,4 +33,5 @@ func init() {
 	rootCmd.AddCommand(progressCmd)
 	rootCmd.AddCommand(reviewCmd)
 	rootCmd.AddCommand(seedCmd)
+	rootCmd.AddCommand(backfillRefIDCmd)
 }

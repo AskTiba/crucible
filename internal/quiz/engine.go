@@ -7,6 +7,9 @@ import (
 	"fmt"
 	"math/rand"
 	"strings"
+	"time"
+
+	"github.com/google/uuid"
 
 	"github.com/yourusername/cisco-quiz/internal/db"
 )
@@ -104,7 +107,7 @@ func (e *Engine) GetQuestion(id string) (*db.Question, error) {
 		correctIndicesStr, explanation, difficulty, tagsStr string
 		source, status                                      string
 		timesUsed, timesCorrect                             int
-		createdAt, updatedAt                                string
+		createdAt, updatedAt, refID                             string
 	)
 
 	err := e.db.QueryRow(`
@@ -114,13 +117,13 @@ func (e *Engine) GetQuestion(id string) (*db.Question, error) {
 		       COALESCE(tags,'[]'),
 		       COALESCE(source,'original'), COALESCE(status,'draft'),
 		       times_used, times_correct,
-		       created_at, updated_at
+		       created_at, updated_at, COALESCE(ref_id,'')
 		FROM questions WHERE id = ?`, id).Scan(
 		&qID, &fingerprint, &examFamily, &blueprintVer, &domain,
 		&topicID, &questionText, &questionType, &choicesStr,
 		&correctIndicesStr, &explanation, &difficulty, &tagsStr,
 		&source, &status, &timesUsed, &timesCorrect,
-		&createdAt, &updatedAt,
+		&createdAt, &updatedAt, &refID,
 	)
 	if err != nil {
 		return nil, fmt.Errorf("question %s: %w", id, err)
@@ -128,6 +131,7 @@ func (e *Engine) GetQuestion(id string) (*db.Question, error) {
 
 	q := &db.Question{
 		ID:             qID,
+		RefID:          refID,
 		Fingerprint:    fingerprint,
 		ExamFamily:     examFamily,
 		BlueprintVer:   blueprintVer,
@@ -166,6 +170,117 @@ func (s *Session) GetCurrentQuestion(engine *Engine) (*db.Question, error) {
 		return nil, fmt.Errorf("no more questions")
 	}
 	return engine.GetQuestion(s.Questions[s.CurrentIdx])
+}
+
+// SaveAnswer records a single answer in the session_answers table.
+func (e *Engine) SaveAnswer(sessionID, questionID string, selectedIndices []int, isCorrect bool, timeSpentSecs int) error {
+	indicesJSON, err := json.Marshal(selectedIndices)
+	if err != nil {
+		return fmt.Errorf("marshal selected indices: %w", err)
+	}
+	correct := 0
+	if isCorrect {
+		correct = 1
+	}
+	_, err = e.db.Exec(`
+		INSERT INTO session_answers (id, session_id, question_id, selected_indices, is_correct, time_spent_secs)
+		VALUES (?, ?, ?, ?, ?, ?)`,
+		uuid.New().String(), sessionID, questionID, string(indicesJSON), correct, timeSpentSecs)
+	if err != nil {
+		return fmt.Errorf("insert session_answer: %w", err)
+	}
+	return nil
+}
+
+// CompleteSession finalizes a quiz session with the final score.
+func (e *Engine) CompleteSession(sessionID string, correctCount, totalCount int) error {
+	score := 0.0
+	if totalCount > 0 {
+		score = (float64(correctCount) / float64(totalCount)) * 100.0
+	}
+	_, err := e.db.Exec(`
+		UPDATE quiz_sessions
+		SET correct_count = ?, score = ?, completed_at = datetime('now'), status = 'completed'
+		WHERE id = ?`,
+		correctCount, score, sessionID)
+	if err != nil {
+		return fmt.Errorf("update session: %w", err)
+	}
+	return nil
+}
+
+// UpdateQuestionStats increments times_used and optionally times_correct.
+func (e *Engine) UpdateQuestionStats(questionID string, correct bool) error {
+	if correct {
+		_, err := e.db.Exec(`UPDATE questions SET times_used = times_used + 1, times_correct = times_correct + 1, updated_at = datetime('now') WHERE id = ?`, questionID)
+		return err
+	}
+	_, err := e.db.Exec(`UPDATE questions SET times_used = times_used + 1, updated_at = datetime('now') WHERE id = ?`, questionID)
+	return err
+}
+
+// UpsertProfileStats updates per-domain stats for a profile.
+func (e *Engine) UpsertProfileStats(profileID, domain string, correct bool) error {
+	correctInc := 0
+	if correct {
+		correctInc = 1
+	}
+	now := time.Now().UTC().Format(time.RFC3339)
+
+	// Check if row exists
+	var existing int
+	err := e.db.QueryRow(
+		`SELECT COUNT(*) FROM profile_stats WHERE profile_id = ? AND domain = ?`,
+		profileID, domain,
+	).Scan(&existing)
+
+	if err == nil && existing > 0 {
+		// Update existing
+		_, err = e.db.Exec(`
+			UPDATE profile_stats SET
+				total_attempted = total_attempted + 1,
+				total_correct   = total_correct + ?,
+				current_streak  = CASE WHEN ? > 0 THEN current_streak + 1 ELSE 0 END,
+				best_streak     = MAX(best_streak, CASE WHEN ? > 0 THEN current_streak + 1 ELSE best_streak END),
+				last_practiced  = ?
+			WHERE profile_id = ? AND domain = ?`,
+			correctInc, correctInc, correctInc, now, profileID, domain)
+	} else {
+		// Insert new
+		streak := 0
+		if correct {
+			streak = 1
+		}
+		_, err = e.db.Exec(`
+			INSERT INTO profile_stats (profile_id, domain, total_attempted, total_correct, current_streak, best_streak, last_practiced)
+			VALUES (?, ?, 1, ?, ?, ?, ?)`,
+			profileID, domain, correctInc, streak, streak, now)
+	}
+	if err != nil {
+		return fmt.Errorf("upsert profile_stats: %w", err)
+	}
+	return nil
+}
+
+// InitSessionRecord creates a row in quiz_sessions at start.
+func (e *Engine) InitSessionRecord(s *Session) error {
+	domainsJSON, err := json.Marshal(s.Domains)
+	if err != nil {
+		return fmt.Errorf("marshal domains: %w", err)
+	}
+	_, err = e.db.Exec(`
+		INSERT INTO quiz_sessions (id, mode, blueprint_ver, profile_id, domains_selected, question_count, started_at, status)
+		VALUES (?, ?, ?, ?, ?, ?, ?, 'in_progress')`,
+		s.ID, s.Mode, s.BlueprintVer, s.ProfileID, string(domainsJSON), s.TotalCount, s.StartedAt)
+	if err != nil {
+		return fmt.Errorf("insert quiz_session: %w", err)
+	}
+	return nil
+}
+
+// AvailableDomains returns the distinct domains for a given blueprint version.
+func (e *Engine) AvailableDomains(blueprintVer string) ([]string, error) {
+	return e.availableDomains(blueprintVer)
 }
 
 func (e *Engine) availableDomains(blueprintVer string) ([]string, error) {

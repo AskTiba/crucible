@@ -37,6 +37,10 @@ Uses SHA-256 fingerprinting to prevent duplicate questions across sources.`,
 		}
 		defer db.Close()
 
+		if err := questions.InitRefCounters(db.DB); err != nil {
+			return fmt.Errorf("init ref counters: %w", err)
+		}
+
 		result, err := questions.ImportQuestions(db.DB, absSource, force)
 		if err != nil {
 			return fmt.Errorf("import failed: %w", err)

@@ -11,10 +11,52 @@ import (
 
 	"github.com/google/uuid"
 
+	"github.com/yourusername/cisco-quiz/internal/db"
 	"github.com/yourusername/cisco-quiz/internal/fingerprint"
 )
 
-func ImportQuestions(db *sql.DB, sourcePath string, force bool) (*ImportResult, error) {
+// domainRefCounters tracks the next ref_id number per domain.
+var domainRefCounters map[string]int
+
+// InitRefCounters queries the DB for the current max ref_id per domain
+// so new imports pick up where the last backfill left off.
+func InitRefCounters(d *sql.DB) error {
+	domainRefCounters = make(map[string]int)
+	rows, err := d.Query(`SELECT domain, MAX(CAST(SUBSTR(ref_id, 5) AS INTEGER)) FROM questions WHERE ref_id IS NOT NULL GROUP BY domain`)
+	if err != nil {
+		return err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var domain string
+		var maxID *int
+		if err := rows.Scan(&domain, &maxID); err != nil {
+			continue
+		}
+		if maxID != nil {
+			domainRefCounters[domain] = *maxID
+		}
+	}
+	return rows.Err()
+}
+
+// nextRefID generates the next reference ID for a domain.
+func nextRefID(domain string) string {
+	prefix := "GEN"
+	for d, p := range db.DomainPrefix {
+		if d == domain {
+			prefix = p
+			break
+		}
+	}
+	if domainRefCounters == nil {
+		domainRefCounters = make(map[string]int)
+	}
+	domainRefCounters[domain]++
+	return fmt.Sprintf("%s-%03d", prefix, domainRefCounters[domain])
+}
+
+func ImportQuestions(d *sql.DB, sourcePath string, force bool) (*ImportResult, error) {
 	result := &ImportResult{}
 
 	// Determine what to import
@@ -43,19 +85,19 @@ func ImportQuestions(db *sql.DB, sourcePath string, force bool) (*ImportResult, 
 	}
 
 	// Prepare insert statement
-	insertStmt, err := db.Prepare(`
+	insertStmt, err := d.Prepare(`
 		INSERT OR IGNORE INTO questions
 			(id, fingerprint, exam_family, blueprint_ver, domain, topic_id,
 			 question_text, question_type, choices, correct_indices,
-			 explanation, difficulty, tags, source, status)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+			 explanation, difficulty, tags, source, status, ref_id)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 	`)
 	if err != nil {
 		return nil, fmt.Errorf("prepare insert: %w", err)
 	}
 	defer insertStmt.Close()
 
-	tx, err := db.Begin()
+	tx, err := d.Begin()
 	if err != nil {
 		return nil, fmt.Errorf("begin transaction: %w", err)
 	}
@@ -133,6 +175,7 @@ func importFile(stmt *sql.Stmt, filePath string, force bool) (*ImportResult, err
 			continue
 		}
 
+		refID := nextRefID(normalized.Domain)
 		res, err := stmt.Exec(
 			uuid.New().String(),
 			fp,
@@ -149,6 +192,7 @@ func importFile(stmt *sql.Stmt, filePath string, force bool) (*ImportResult, err
 			string(tagsJSON),
 			normalized.Source,
 			"published",
+			refID,
 		)
 		if err != nil {
 			result.Errors = append(result.Errors, fmt.Sprintf("insert: %v", err))

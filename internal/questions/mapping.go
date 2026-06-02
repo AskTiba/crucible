@@ -33,6 +33,11 @@ var categoryDomain = map[string]string{
 	"IP Access Control Lists":        "Security Fundamentals",
 	"Security Services":              "Security Fundamentals",
 	"Network Automation":             "Automation and Programmability",
+	// Subnetting
+	"Subnetting": "Subnetting",
+	"Subnetting & VLSM": "Subnetting",
+	"CIDR & Supernetting": "Subnetting",
+	"IP Subnet Calculation": "Subnetting",
 }
 
 func mapDomain(category string) string {

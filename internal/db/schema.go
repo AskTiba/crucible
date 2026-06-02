@@ -24,6 +24,7 @@ CREATE TABLE IF NOT EXISTS questions (
 	source          TEXT NOT NULL DEFAULT 'original',
 	status          TEXT NOT NULL DEFAULT 'draft'
 	                CHECK(status IN ('draft','reviewed','published')),
+	ref_id          TEXT,
 	times_used      INTEGER NOT NULL DEFAULT 0,
 	times_correct   INTEGER NOT NULL DEFAULT 0,
 	created_at      TEXT NOT NULL DEFAULT (datetime('now')),
@@ -91,6 +92,7 @@ CREATE TABLE IF NOT EXISTS profile_stats (
 // Question represents a single quiz question.
 type Question struct {
 	ID             string   `json:"id"`
+	RefID          string   `json:"refId"`
 	Fingerprint    string   `json:"fingerprint"`
 	ExamFamily     string   `json:"examFamily"`
 	BlueprintVer   string   `json:"blueprintVersion"`
@@ -154,6 +156,17 @@ type ProfileStats struct {
 }
 
 // DomainWeights maps exam domains to their percentage weights.
+// DomainPrefix maps domains to short ref_id prefixes.
+var DomainPrefix = map[string]string{
+	"Network Fundamentals":           "NET",
+	"Network Access":                 "NAC",
+	"IP Connectivity":                "IPC",
+	"IP Services":                    "IPS",
+	"Security Fundamentals":          "SEC",
+	"Automation and Programmability": "AUT",
+	"Subnetting":                     "SUB",
+}
+
 var DomainWeightsV1 = map[string]float64{
 	"Network Fundamentals":           20.0,
 	"Network Access":                 20.0,
@@ -171,7 +184,12 @@ var DomainWeightsV2 = map[string]float64{
 	"AI, Network Operations and Management":   10.0,
 }
 
+var migrationStatements = []string{
+	`ALTER TABLE questions ADD COLUMN ref_id TEXT`,
+}
+
 func runMigrations(db *sql.DB) error {
+	// Create tables
 	statements := []string{
 		createQuestions,
 		createQuestionsIndexes,
@@ -187,5 +205,11 @@ func runMigrations(db *sql.DB) error {
 			return err
 		}
 	}
+
+	// Apply incremental migrations (best-effort — may already exist)
+	for _, stmt := range migrationStatements {
+		db.Exec(stmt) // ignore errors (column may already exist)
+	}
+
 	return nil
 }

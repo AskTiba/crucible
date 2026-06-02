@@ -38,12 +38,7 @@ or practice across all topics.`,
 			domains = strings.Split(domainsStr, ",")
 		}
 
-		session, err := engine.StartSession("practice", version, "default", domains, count)
-		if err != nil {
-			return fmt.Errorf("start session: %w", err)
-		}
-
-		model, err := tui.New(engine, session)
+		model, err := tui.DomainPicker(engine, domains, count, version)
 		if err != nil {
 			return fmt.Errorf("init TUI: %w", err)
 		}

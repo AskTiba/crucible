@@ -25,6 +25,7 @@ type ImportedQuestion struct {
 	Explanation    string   `json:"explanation"`
 	Difficulty     string   `json:"difficulty"`
 	Source         string   `json:"source"`
+	RefID          string   `json:"refId"`
 }
 
 // ImportResult summarises a question import operation.
