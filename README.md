@@ -1,0 +1,247 @@
+<div align="center">
+  <br/>
+  <pre style="font-size: 1.5em; font-weight: bold; color: #a78bfa;">
+   ╔══════════════════════════════════════╗
+   ║          ⚔  C R U C I B L E  ⚔      ║
+   ║    Transformation through challenge  ║
+   ╚══════════════════════════════════════╝
+  </pre>
+  <p>
+    <b>A premium CLI quiz engine for Cisco CCNA certification exam prep.</b>
+  </p>
+  <p>
+    <img alt="Go" src="https://img.shields.io/badge/Go-1.24-00ADD8?logo=go&logoColor=white" />
+    <img alt="License" src="https://img.shields.io/badge/license-MIT-green" />
+    <img alt="Questions" src="https://img.shields.io/badge/questions-1,285-blue" />
+    <img alt="Binary Size" src="https://img.shields.io/badge/size-2.5%20MB-purple" />
+    <img alt="Platform" src="https://img.shields.io/badge/platform-linux%20%7C%20macOS%20%7C%20Windows-lightgrey" />
+  </p>
+  <br/>
+</div>
+
+---
+
+Crucible is a **terminal-native exam simulator** for CCNA candidates who prefer the keyboard over the browser. It combines a lightweight TUI (Bubbletea), an SQLite-backed session tracker, and a question bank of **1,285 CCNA questions** distributed across **7 domains** using real exam blueprint weights.
+
+```bash
+# Quick start
+make seed   # import the question bank
+make quiz   # take a 10-question practice quiz
+make exam   # full 102-question timed exam
+```
+
+---
+
+## Features
+
+| | Feature | Detail |
+|---|---------|--------|
+| ⚡ | **Practice Mode** | Interactive quiz with domain picker, weighted randomization |
+| ⏱ | **Exam Mode** | Timed simulation (default 120 min, 102 questions), auto-submit on timeout |
+| 🎯 | **Blueprint Weighting** | Questions distributed by real CCNA domain percentages |
+| 🧩 | **Domain Picker** | Toggle domains on/off — practice specific topics |
+| 🧠 | **Session History** | Every answer saved to SQLite with per-domain stats and streaks |
+| 🔒 | **No CGO** | Pure Go binary — no platform-specific dependencies |
+| 📦 | **Tiny Binary** | 2.5 MB, ~5ms startup |
+| 📊 | **Pass/Fail** | 82.5% threshold matching real CCNA |
+| ♻ | **Dedup Import** | SHA-256 fingerprinting prevents duplicate questions |
+
+---
+
+## Quick Start
+
+```bash
+# Build
+make build
+
+# Import the 1,285-question bank
+make seed
+
+# Take a quiz
+make quiz         # 10 questions with domain picker
+make play         # 20 questions with domain picker
+make subnet       # 10 subnetting-only questions
+make exam         # full timed exam simulation
+```
+
+Or invoke the binary directly:
+
+```bash
+crucible quiz -n 5 -d "Network Fundamentals"
+crucible exam -n 50 -t 60
+crucible exam -v v2.0
+```
+
+---
+
+## Commands
+
+| Command | Description |
+|---------|-------------|
+| `crucible quiz` | Interactive practice quiz with optional domain picker |
+| `crucible exam` | Timed exam simulation (102 Q, 120 min) |
+| `crucible seed` | Import questions from JSON source files |
+| `crucible backfill-refids` | Assign human-readable IDs to questions |
+| `crucible progress` | Study statistics *(coming in U010)* |
+| `crucible review` | Review missed questions *(coming in U012)* |
+
+### `quiz` — Practice Mode
+
+```
+Flags:
+  -n, --count int        Number of questions (1-200) (default 20)
+  -d, --domains string   Comma-separated domains (omit for picker)
+  -v, --version string   Blueprint version (v1.1, v2.0) (default "v1.1")
+```
+
+```bash
+crucible quiz -n 10                              # picker screen
+crucible quiz -n 5 -d "Subnetting"               # subnetting only
+crucible quiz -n 20 -d "IP Connectivity,Network Access"
+```
+
+### `exam` — Exam Mode
+
+```
+Flags:
+  -n, --count int        Number of questions (default 102)
+  -t, --time int         Time limit in minutes (default 120)
+  -d, --domains string   Comma-separated domains (default: all)
+  -v, --version string   Blueprint version (default "v1.1")
+```
+
+```bash
+crucible exam                                    # full exam
+crucible exam -n 50 -t 60                        # shorter practice exam
+crucible exam -v v2.0                            # v2.0 blueprint
+```
+
+### `seed` — Import Questions
+
+```
+Flags:
+  -s, --source string   Path to JSON file or directory (default "questions/sources")
+      --force           Re-import duplicate fingerprints
+```
+
+```bash
+crucible seed
+crucible seed -s ./my-questions.json
+```
+
+---
+
+## Question Bank
+
+**1,285 questions** across 7 CCNA domains:
+
+| Domain | Questions | Ref ID |
+|--------|----------|--------|
+| Network Fundamentals | 483 | `NET-001` → `NET-483` |
+| Network Access | 210 | `NAC-001` → `NAC-210` |
+| Subnetting | 195 | `SUB-001` → `SUB-195` |
+| IP Connectivity | 147 | `IPC-001` → `IPC-147` |
+| Security Fundamentals | 123 | `SEC-001` → `SEC-123` |
+| IP Services | 68 | `IPS-001` → `IPS-068` |
+| Automation and Programmability | 59 | `AUT-001` → `AUT-059` |
+
+Questions are drawn from open-source CCNA datasets (Z-eq, Hugging Face) plus 24 original gap-fill questions. All deduplicated via SHA-256 fingerprinting.
+
+### Blueprint Weights
+
+| Domain | v1.1 | v2.0 |
+|--------|------|------|
+| Network Fundamentals | 20% | 25%* |
+| Network Access | 20% | 25%* |
+| IP Connectivity | 25% | 20%* |
+| IP Services | 10% | 20%* |
+| Security Fundamentals | 15% | * |
+| Automation and Programmability | 10% | 10% |
+
+*The current `questions` table uses v1.1 domain labels. Questions tagged with the older labels are still selected via blueprint weighting. A v2.0-specific question tagging pass is planned.*
+
+---
+
+## Architecture
+
+```
+cmd/crucible/          # Entry point (main.go)
+├── internal/
+│   ├── cli/           # Cobra command definitions
+│   ├── db/            # SQLite schema + connection (modernc.org/sqlite)
+│   ├── quiz/          # Engine: session lifecycle, weighted selection
+│   ├── tui/           # Bubbletea TUI: 4-state model + exam model
+│   ├── questions/     # Import pipeline with SHA-256 dedup
+│   └── fingerprint/   # Fingerprinting utility
+├── questions/sources  # 14 JSON source files (18,649 lines)
+└── docs/              # Documentation
+```
+
+**Key decisions:**
+- **`modernc.org/sqlite`** — Pure Go SQLite, no CGO required. Cross-compiles trivially.
+- **SHA-256 fingerprinting** — Deterministic dedup: same question from multiple sources stored once.
+- **Largest-remainder allocation** — Exact integer question counts per domain when blueprint weights don't divide evenly.
+- **WAL mode** — Better concurrent read performance on SQLite.
+
+---
+
+## TUI Controls
+
+| Screen | Keys |
+|--------|------|
+| **Domain Picker** | `1-9` toggle · `Enter` start · `q` quit |
+| **Question** | `1-9` select · `Enter` confirm · `q` quit |
+| **Feedback** | `Enter` continue · `q` quit |
+| **Results** | `Enter` / `q` exit |
+
+---
+
+## Database
+
+```
+Location:  ~/.crucible/crucible.db
+Custom:    $CRUCIBLE_DB_PATH
+Engine:    SQLite via modernc.org/sqlite (pure Go, no CGO)
+Mode:      WAL, single connection, foreign keys ON
+```
+
+```bash
+make db-reset          # delete database
+```
+
+---
+
+## Development
+
+```bash
+make test              # run all tests
+make test-ui           # TUI tests only
+make build             # stripped binary → dist/crucible
+make build-all         # cross-compile (linux + mac + win)
+```
+
+Requires Go 1.24+.
+
+---
+
+## Roadmap
+
+| Feature | Status |
+|---------|--------|
+| Practice quiz with domain picker | ✅ Complete |
+| Blueprint-weighted question selection | ✅ Complete |
+| Timed exam mode (U011) | ✅ Complete |
+| Progress dashboard (U010) | 🔲 Planned |
+| Review missed questions (U012) | 🔲 Planned |
+| Spaced repetition (U014) | 🔲 Planned |
+| v2.0 question tagging | 🔲 Planned |
+| Session resume on SIGINT | 🔲 Planned |
+
+---
+
+<div align="center">
+  <small>
+    Crucible is an independent study tool and is not affiliated with, endorsed by, or sponsored by Cisco Systems, Inc.
+    CCNA is a registered trademark of Cisco Systems, Inc.
+  </small>
+</div>
