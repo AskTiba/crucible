@@ -177,12 +177,12 @@ func TestDomainPicker_withDomainsFlag(t *testing.T) {
 	cleanDB := newTestDB(t)
 
 	engine := quiz.NewEngine(cleanDB)
-	_, err := engine.StartSession("practice", "v1.1", "default", []string{"DomA"}, 5)
+	_, err := engine.StartSession("practice", "v1.1", "default", []string{"DomA"}, 5, "")
 	if err == nil {
 		t.Fatal("expected error with no questions")
 	}
 	// DomainPicker should also fail with no questions since it calls StartSession
-	_, err = DomainPicker(engine, []string{"DomA"}, 5, "v1.1")
+	_, err = DomainPicker(engine, []string{"DomA"}, 5, "v1.1", "")
 	if err == nil {
 		t.Fatal("expected error with no questions in DB")
 	}
@@ -193,7 +193,7 @@ func TestDomainPicker_withDomainsFlagSeededDB(t *testing.T) {
 	seedQuestion(t, cleanDB, "q1", "DomA", `["choice A","choice B"]`, `[0]`, "v1.1")
 
 	engine := quiz.NewEngine(cleanDB)
-	m, err := DomainPicker(engine, []string{"DomA"}, 5, "v1.1")
+	m, err := DomainPicker(engine, []string{"DomA"}, 5, "v1.1", "")
 	if err != nil {
 		t.Fatalf("DomainPicker failed: %v", err)
 	}
@@ -210,7 +210,7 @@ func TestDomainPicker_noDomainsShowsPicker(t *testing.T) {
 	seedQuestion(t, cleanDB, "q1", "DomA", `["choice A"]`, `[0]`, "v1.1")
 
 	engine := quiz.NewEngine(cleanDB)
-	m, err := DomainPicker(engine, nil, 5, "v1.1")
+	m, err := DomainPicker(engine, nil, 5, "v1.1", "")
 	if err != nil {
 		t.Fatalf("DomainPicker failed: %v", err)
 	}
@@ -230,7 +230,7 @@ func TestDomainPicker_emptyDomainsShowsPicker(t *testing.T) {
 	seedQuestion(t, cleanDB, "q1", "DomA", `["choice A"]`, `[0]`, "v1.1")
 
 	engine := quiz.NewEngine(cleanDB)
-	m, err := DomainPicker(engine, []string{}, 5, "v1.1")
+	m, err := DomainPicker(engine, []string{}, 5, "v1.1", "")
 	if err != nil {
 		t.Fatalf("DomainPicker failed: %v", err)
 	}
@@ -243,7 +243,7 @@ func TestDomainPicker_noQuestionsForVersion(t *testing.T) {
 	cleanDB := newTestDB(t)
 
 	engine := quiz.NewEngine(cleanDB)
-	_, err := DomainPicker(engine, nil, 5, "v1.1")
+	_, err := DomainPicker(engine, nil, 5, "v1.1", "")
 	if err == nil {
 		t.Fatal("expected error when no questions exist")
 	}

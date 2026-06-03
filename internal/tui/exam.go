@@ -50,7 +50,7 @@ type ExamModel struct {
 }
 
 // NewExamModel creates a new exam session. If domains is empty, all available domains are used.
-func NewExamModel(engine *quiz.Engine, domains []string, count int, version string, minutes int) (ExamModel, error) {
+func NewExamModel(engine *quiz.Engine, domains []string, count int, version string, minutes int, difficulty string) (ExamModel, error) {
 	if len(domains) == 0 {
 		var err error
 		domains, err = engine.AvailableDomains(version)
@@ -59,7 +59,7 @@ func NewExamModel(engine *quiz.Engine, domains []string, count int, version stri
 		}
 	}
 
-	session, err := engine.StartSession("exam", version, "default", domains, count)
+	session, err := engine.StartSession("exam", version, "default", domains, count, difficulty)
 	if err != nil {
 		return ExamModel{}, fmt.Errorf("start session: %w", err)
 	}
@@ -142,10 +142,25 @@ func (m ExamModel) handleKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	return m, nil
 }
 
+func (m ExamModel) saveAndQuit() tea.Cmd {
+	if m.session != nil {
+		data := &quiz.ResumeData{
+			SessionID:    m.session.ID,
+			CurrentIdx:   m.session.CurrentIdx,
+			CorrectCount: m.correctCount,
+			TotalCount:   m.totalCount,
+			TimeSpent:    m.timeSpent,
+			Mode:         m.session.Mode,
+		}
+		m.engine.SaveResumeState(m.session.ID, data)
+	}
+	return tea.Quit
+}
+
 func (m ExamModel) handleQuestionKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	switch msg.String() {
 	case "ctrl+c", "q":
-		return m, tea.Quit
+		return m, m.saveAndQuit()
 
 	case "enter", " ":
 		if len(m.selected) > 0 {
@@ -175,7 +190,7 @@ func (m ExamModel) handleQuestionKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 func (m ExamModel) handleFeedbackKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	switch msg.String() {
 	case "ctrl+c", "q":
-		return m, tea.Quit
+		return m, m.saveAndQuit()
 	case "enter", " ":
 		m.advanceQuestion()
 	}
@@ -242,6 +257,7 @@ func (m *ExamModel) finish() {
 	m.state = examStateResults
 	if err := m.engine.CompleteSession(m.session.ID, m.correctCount, m.totalCount); err != nil {
 	}
+	m.engine.ClearResumeState(m.session.ID)
 }
 
 func (m ExamModel) View() string {

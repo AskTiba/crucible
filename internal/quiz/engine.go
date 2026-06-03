@@ -32,6 +32,7 @@ type Session struct {
 	CorrectCount int
 	TotalCount   int
 	StartedAt    string
+	Difficulty   string // empty string means no filter
 }
 
 // NewEngine creates a quiz engine backed by the given database.
@@ -40,7 +41,7 @@ func NewEngine(db *sql.DB) *Engine {
 }
 
 // StartSession initialises and begins a new quiz session.
-func (e *Engine) StartSession(mode, blueprintVer, profileID string, domains []string, count int) (*Session, error) {
+func (e *Engine) StartSession(mode, blueprintVer, profileID string, domains []string, count int, difficulty string) (*Session, error) {
 	if count < 1 || count > 200 {
 		return nil, fmt.Errorf("question count must be between 1 and 200, got %d", count)
 	}
@@ -56,7 +57,7 @@ func (e *Engine) StartSession(mode, blueprintVer, profileID string, domains []st
 	}
 
 	// Fetch eligible question IDs
-	questionIDs, err := e.fetchQuestionIDs(blueprintVer, domainList, count)
+	questionIDs, err := e.fetchQuestionIDs(blueprintVer, domainList, count, difficulty)
 	if err != nil {
 		return nil, fmt.Errorf("failed to fetch questions: %w", err)
 	}
@@ -81,6 +82,7 @@ func (e *Engine) StartSession(mode, blueprintVer, profileID string, domains []st
 		CorrectCount: 0,
 		TotalCount:   len(questionIDs),
 		StartedAt:    timestamp(),
+		Difficulty:   difficulty,
 	}
 
 	return &e.session, nil
@@ -278,6 +280,235 @@ func (e *Engine) InitSessionRecord(s *Session) error {
 	return nil
 }
 
+// FetchFailedQuestions returns deduplicated question IDs that the user answered
+// incorrectly in past sessions, ordered by most recent failure first.
+func (e *Engine) FetchFailedQuestions(profileID string, domains []string, difficulty string) ([]string, error) {
+	query := `
+		SELECT sa.question_id
+		FROM session_answers sa
+		JOIN questions q ON q.id = sa.question_id
+		WHERE sa.is_correct = 0
+		  AND sa.session_id IN (SELECT id FROM quiz_sessions WHERE profile_id = ?)
+		  AND q.status = 'published'`
+
+	var args []interface{}
+	args = append(args, profileID)
+
+	if len(domains) > 0 {
+		placeholders := make([]string, len(domains))
+		for i, d := range domains {
+			placeholders[i] = "?"
+			args = append(args, d)
+		}
+		query += ` AND q.domain IN (` + strings.Join(placeholders, ",") + `)`
+	}
+
+	if difficulty != "" {
+		query += ` AND q.difficulty = ?`
+		args = append(args, difficulty)
+	}
+
+	query += ` GROUP BY sa.question_id ORDER BY MAX(sa.answered_at) DESC`
+
+	rows, err := e.db.Query(query, args...)
+	if err != nil {
+		return nil, fmt.Errorf("fetch failed questions: %w", err)
+	}
+	defer rows.Close()
+
+	var ids []string
+	for rows.Next() {
+		var id string
+		if err := rows.Scan(&id); err != nil {
+			return nil, err
+		}
+		ids = append(ids, id)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+
+	if len(ids) == 0 {
+		return nil, nil
+	}
+
+	return ids, nil
+}
+
+// SessionSummary holds aggregate stats across all sessions for a profile.
+type SessionSummary struct {
+	TotalSessions  int
+	TotalQuestions int
+	TotalCorrect   int
+	TotalDuration  int // seconds
+	AvgScore       float64
+}
+
+// DomainStats returns per-domain statistics from profile_stats.
+func (e *Engine) DomainStats(profileID string) ([]db.ProfileStats, error) {
+	rows, err := e.db.Query(`
+		SELECT profile_id, domain, total_attempted, total_correct,
+		       current_streak, best_streak, COALESCE(last_practiced, '')
+		FROM profile_stats WHERE profile_id = ? ORDER BY total_attempted DESC`, profileID)
+	if err != nil {
+		return nil, fmt.Errorf("query domain stats: %w", err)
+	}
+	defer rows.Close()
+
+	var stats []db.ProfileStats
+	for rows.Next() {
+		var s db.ProfileStats
+		if err := rows.Scan(&s.ProfileID, &s.Domain, &s.TotalAttempted, &s.TotalCorrect,
+			&s.CurrentStreak, &s.BestStreak, &s.LastPracticed); err != nil {
+			return nil, err
+		}
+		stats = append(stats, s)
+	}
+	return stats, rows.Err()
+}
+
+// SessionSummary returns aggregate stats from quiz_sessions.
+func (e *Engine) SessionSummary(profileID string) (*SessionSummary, error) {
+	row := e.db.QueryRow(`
+		SELECT COUNT(*), COALESCE(SUM(question_count), 0), COALESCE(SUM(correct_count), 0),
+		       COALESCE(SUM(duration_secs), 0), COALESCE(AVG(score), 0)
+		FROM quiz_sessions WHERE profile_id = ? AND status = 'completed'`, profileID)
+
+	s := &SessionSummary{}
+	if err := row.Scan(&s.TotalSessions, &s.TotalQuestions, &s.TotalCorrect, &s.TotalDuration, &s.AvgScore); err != nil {
+		return nil, fmt.Errorf("query session summary: %w", err)
+	}
+	return s, nil
+}
+
+// ResumeData holds the serialisable state for session resume.
+type ResumeData struct {
+	SessionID    string `json:"sessionId"`
+	CurrentIdx   int    `json:"currentIdx"`
+	CorrectCount int    `json:"correctCount"`
+	TotalCount   int    `json:"totalCount"`
+	TimeSpent    int    `json:"timeSpent"`
+	Mode         string `json:"mode"`
+}
+
+// SaveResumeState stores the resume state for a session.
+func (e *Engine) SaveResumeState(sessionID string, data *ResumeData) error {
+	j, err := json.Marshal(data)
+	if err != nil {
+		return fmt.Errorf("marshal resume state: %w", err)
+	}
+	_, err = e.db.Exec(`UPDATE quiz_sessions SET resume_state = ? WHERE id = ?`, string(j), sessionID)
+	return err
+}
+
+// ClearResumeState removes the resume state for a session.
+func (e *Engine) ClearResumeState(sessionID string) error {
+	_, err := e.db.Exec(`UPDATE quiz_sessions SET resume_state = NULL WHERE id = ?`, sessionID)
+	return err
+}
+
+// FindResumableSession checks for an in-progress session with resume state.
+// Returns the session ID and resume data if found, or nil if none.
+func (e *Engine) FindResumableSession(profileID string) (*ResumeData, error) {
+	var id, stateJSON string
+	err := e.db.QueryRow(`
+		SELECT id, resume_state FROM quiz_sessions
+		WHERE profile_id = ? AND status = 'in_progress' AND resume_state IS NOT NULL
+		ORDER BY started_at DESC LIMIT 1`, profileID).Scan(&id, &stateJSON)
+	if err == sql.ErrNoRows {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, fmt.Errorf("find resumable session: %w", err)
+	}
+
+	var data ResumeData
+	if err := json.Unmarshal([]byte(stateJSON), &data); err != nil {
+		return nil, fmt.Errorf("unmarshal resume state: %w", err)
+	}
+	data.SessionID = id
+	return &data, nil
+}
+
+// LoadResumedSession restores a session from saved resume data and returns
+// the session and current question ready for display.
+func (e *Engine) LoadResumedSession(data *ResumeData) (*Session, *db.Question, error) {
+	var (
+		mode, bpVer, profileID, domainsStr string
+		qCount                             int
+	)
+	err := e.db.QueryRow(`
+		SELECT mode, blueprint_ver, profile_id, domains_selected, question_count
+		FROM quiz_sessions WHERE id = ?`, data.SessionID).Scan(&mode, &bpVer, &profileID, &domainsStr, &qCount)
+	if err != nil {
+		return nil, nil, fmt.Errorf("load session: %w", err)
+	}
+
+	var domains []string
+	json.Unmarshal([]byte(domainsStr), &domains)
+
+	// Fetch all question IDs for this session
+	rows, err := e.db.Query(`
+		SELECT question_id FROM session_answers
+		WHERE session_id = ? ORDER BY answered_at`, data.SessionID)
+	if err != nil {
+		return nil, nil, err
+	}
+
+	answered := make(map[string]bool)
+	for rows.Next() {
+		var qID string
+		rows.Scan(&qID)
+		answered[qID] = true
+	}
+	rows.Close()
+
+	// Get all question IDs that were in the session
+	// Since we don't store the full list, re-query from domains
+	// But the original session's question set is lost — we approximate
+	questionIDs, err := e.fetchQuestionIDs(bpVer, domains, qCount, "")
+	if err != nil {
+		return nil, nil, err
+	}
+
+	// Find the index to resume at
+	currentIdx := 0
+	for i, id := range questionIDs {
+		if !answered[id] {
+			currentIdx = i
+			break
+		}
+		currentIdx = i + 1
+	}
+	if currentIdx >= len(questionIDs) {
+		currentIdx = len(questionIDs) - 1
+	}
+
+	e.session = Session{
+		ID:           data.SessionID,
+		Mode:         mode,
+		BlueprintVer: bpVer,
+		ProfileID:    profileID,
+		Domains:      domains,
+		Questions:    questionIDs,
+		CurrentIdx:   currentIdx,
+		CorrectCount: data.CorrectCount,
+		TotalCount:   data.TotalCount,
+		StartedAt:    "",
+	}
+
+	if currentIdx >= len(questionIDs) {
+		return &e.session, nil, nil
+	}
+
+	q, err := e.GetQuestion(questionIDs[currentIdx])
+	if err != nil {
+		return nil, nil, err
+	}
+
+	return &e.session, q, nil
+}
+
 // AvailableDomains returns the distinct domains for a given blueprint version.
 func (e *Engine) AvailableDomains(blueprintVer string) ([]string, error) {
 	return e.availableDomains(blueprintVer)
@@ -311,7 +542,7 @@ func (e *Engine) availableDomains(blueprintVer string) ([]string, error) {
 	return domains, rows.Err()
 }
 
-func (e *Engine) fetchQuestionIDs(blueprintVer string, domains []string, limit int) ([]string, error) {
+func (e *Engine) fetchQuestionIDs(blueprintVer string, domains []string, limit int, difficulty string) ([]string, error) {
 	if limit <= 0 || len(domains) == 0 {
 		return nil, nil
 	}
@@ -387,10 +618,20 @@ func (e *Engine) fetchQuestionIDs(blueprintVer string, domains []string, limit i
 		if dc.count <= 0 {
 			continue
 		}
-		rows, err := e.db.Query(`
-			SELECT id FROM questions
-			WHERE blueprint_ver = ? AND domain = ? AND status = 'published'
-			ORDER BY RANDOM() LIMIT ?`, blueprintVer, dc.domain, dc.count)
+		var query string
+		var args []interface{}
+		if difficulty != "" {
+			query = `SELECT id FROM questions
+				WHERE blueprint_ver = ? AND domain = ? AND status = 'published' AND difficulty = ?
+				ORDER BY RANDOM() LIMIT ?`
+			args = []interface{}{blueprintVer, dc.domain, difficulty, dc.count}
+		} else {
+			query = `SELECT id FROM questions
+				WHERE blueprint_ver = ? AND domain = ? AND status = 'published'
+				ORDER BY RANDOM() LIMIT ?`
+			args = []interface{}{blueprintVer, dc.domain, dc.count}
+		}
+		rows, err := e.db.Query(query, args...)
 		if err != nil {
 			return nil, err
 		}

@@ -31,6 +31,11 @@ exam: build
 seed: build
 	./dist/$(BINARY_NAME) seed --source questions/sources
 
+## Review failed questions
+.PHONY: review
+review: build
+	./dist/$(BINARY_NAME) review
+
 ## View stats
 .PHONY: stats
 stats: build
@@ -46,6 +51,10 @@ help:
 	@echo "  make play     20 questions (domain picker)"
 	@echo "  make subnet   Just subnetting (10 questions)"
 	@echo "  make exam     100 questions, timed exam"
+	@echo "  make review   Review previously failed questions"
+	@echo ""
+	@echo "Stats:"
+	@echo "  make stats    View progress dashboard"
 	@echo ""
 	@echo "Import:"
 	@echo "  make seed     Import all questions from sources"

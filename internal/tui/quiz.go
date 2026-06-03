@@ -38,6 +38,7 @@ type Model struct {
 	selectedDomains  []int
 	requestedCount   int
 	blueprintVer     string
+	difficulty       string
 
 	// Quiz state
 	selected    []int
@@ -60,12 +61,28 @@ type domainStat struct {
 	total   int
 }
 
+// ResumeModel creates a model from a previously saved session for resuming.
+func ResumeModel(engine *quiz.Engine, session *quiz.Session, question *db.Question, timeSpent, correctCount, totalCount int) Model {
+	return Model{
+		engine:      engine,
+		session:     session,
+		question:    question,
+		state:       stateQuestion,
+		selected:    []int{},
+		totalCount:  totalCount,
+		correctCount: correctCount,
+		timeSpent:   timeSpent,
+		answerStart: time.Now(),
+		domainStats: make(map[string]*domainStat),
+	}
+}
+
 // DomainPicker creates a model that starts with the domain selection screen.
 // When domains are pre-specified via --domains flag, the picker is skipped.
-func DomainPicker(engine *quiz.Engine, domains []string, count int, version string) (Model, error) {
+func DomainPicker(engine *quiz.Engine, domains []string, count int, version string, difficulty string) (Model, error) {
 	if len(domains) > 0 {
 		// Domains already specified via flag — start session synchronously.
-		session, err := engine.StartSession("practice", version, "default", domains, count)
+		session, err := engine.StartSession("practice", version, "default", domains, count, difficulty)
 		if err != nil {
 			return Model{}, fmt.Errorf("start session: %w", err)
 		}
@@ -110,13 +127,14 @@ func DomainPicker(engine *quiz.Engine, domains []string, count int, version stri
 		selectedDomains:  allSelected,
 		requestedCount:   count,
 		blueprintVer:     version,
+		difficulty:       difficulty,
 		domainStats:      make(map[string]*domainStat),
 	}, nil
 }
 
-func startSessionCmd(engine *quiz.Engine, domains []string, count int, version string) tea.Cmd {
+func startSessionCmd(engine *quiz.Engine, domains []string, count int, version string, difficulty string) tea.Cmd {
 	return func() tea.Msg {
-		session, err := engine.StartSession("practice", version, "default", domains, count)
+		session, err := engine.StartSession("practice", version, "default", domains, count, difficulty)
 		if err != nil {
 			return sessionStartedMsg{err: fmt.Errorf("start session: %w", err)}
 		}
@@ -177,10 +195,25 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	return m, nil
 }
 
+func (m *Model) saveAndQuit() tea.Cmd {
+	if m.session != nil {
+		data := &quiz.ResumeData{
+			SessionID:    m.session.ID,
+			CurrentIdx:   m.session.CurrentIdx,
+			CorrectCount: m.correctCount,
+			TotalCount:   m.totalCount,
+			TimeSpent:    m.timeSpent,
+			Mode:         m.session.Mode,
+		}
+		m.engine.SaveResumeState(m.session.ID, data)
+	}
+	return tea.Quit
+}
+
 func (m Model) updateDomainSelect(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	switch msg.String() {
 	case "ctrl+c", "q":
-		return m, tea.Quit
+		return m, m.saveAndQuit()
 
 	case "enter", " ":
 		if len(m.selectedDomains) == 0 {
@@ -190,7 +223,7 @@ func (m Model) updateDomainSelect(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		for i, idx := range m.selectedDomains {
 			domains[i] = m.allDomains[idx]
 		}
-		return m, startSessionCmd(m.engine, domains, m.requestedCount, m.blueprintVer)
+		return m, startSessionCmd(m.engine, domains, m.requestedCount, m.blueprintVer, m.difficulty)
 
 	case "1", "2", "3", "4", "5", "6", "7", "8", "9":
 		idx := int(msg.String()[0] - '1')
@@ -210,7 +243,7 @@ func (m Model) updateDomainSelect(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 func (m Model) updateQuestion(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	switch msg.String() {
 	case "ctrl+c", "q":
-		return m, tea.Quit
+		return m, m.saveAndQuit()
 
 	case "enter", " ":
 		if len(m.selected) > 0 {
@@ -240,7 +273,7 @@ func (m Model) updateQuestion(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 func (m Model) updateFeedback(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	switch msg.String() {
 	case "ctrl+c", "q":
-		return m, tea.Quit
+		return m, m.saveAndQuit()
 	case "enter", " ":
 		m.advance()
 	}
@@ -302,6 +335,7 @@ func (m *Model) advance() {
 		m.state = stateResults
 		if err := m.engine.CompleteSession(m.session.ID, m.correctCount, m.totalCount); err != nil {
 		}
+		m.engine.ClearResumeState(m.session.ID)
 		return
 	}
 

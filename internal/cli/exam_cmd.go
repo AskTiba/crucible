@@ -25,6 +25,7 @@ with a passing threshold of 825/1000 (82.5%).`,
 		count, _ := cmd.Flags().GetInt("count")
 		version, _ := cmd.Flags().GetString("version")
 		minutes, _ := cmd.Flags().GetInt("time")
+		difficulty, _ := cmd.Flags().GetString("difficulty")
 
 		if err := db.Init(""); err != nil {
 			return fmt.Errorf("database init: %w", err)
@@ -38,7 +39,7 @@ with a passing threshold of 825/1000 (82.5%).`,
 			domains = strings.Split(domainsStr, ",")
 		}
 
-		model, err := tui.NewExamModel(engine, domains, count, version, minutes)
+		model, err := tui.NewExamModel(engine, domains, count, version, minutes, difficulty)
 		if err != nil {
 			return fmt.Errorf("init exam: %w", err)
 		}
@@ -56,6 +57,7 @@ with a passing threshold of 825/1000 (82.5%).`,
 func init() {
 	examCmd.Flags().StringP("domains", "d", "", "Comma-separated list of domains (default: all)")
 	examCmd.Flags().IntP("count", "n", 102, "Number of questions (1-200)")
+	examCmd.Flags().String("difficulty", "", "Filter by difficulty (easy, medium, hard)")
 	examCmd.Flags().StringP("version", "v", "v1.1", "Exam blueprint version (v1.1, v2.0)")
 	examCmd.Flags().IntP("time", "t", 120, "Time limit in minutes")
 }

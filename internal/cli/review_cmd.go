@@ -2,8 +2,15 @@ package cli
 
 import (
 	"fmt"
+	"os"
+	"strings"
 
+	tea "github.com/charmbracelet/bubbletea"
 	"github.com/spf13/cobra"
+
+	"github.com/yourusername/crucible/internal/db"
+	"github.com/yourusername/crucible/internal/quiz"
+	"github.com/yourusername/crucible/internal/tui"
 )
 
 var reviewCmd = &cobra.Command{
@@ -11,19 +18,42 @@ var reviewCmd = &cobra.Command{
 	Short: "Review previously missed questions",
 	Long: `Review questions you answered incorrectly in previous sessions.
 
-Practice mode that focuses exclusively on your weak spots,
-with spaced repetition to reinforce knowledge.`,
-	Run: func(cmd *cobra.Command, args []string) {
-		domains, _ := cmd.Flags().GetString("domains")
+Shows deduplicated failed questions ordered by most recent failure.
+Answers are tracked — getting one right removes it from the review pool.`,
+	RunE: func(cmd *cobra.Command, args []string) error {
+		domainsStr, _ := cmd.Flags().GetString("domains")
 		profile, _ := cmd.Flags().GetString("profile")
+		difficulty, _ := cmd.Flags().GetString("difficulty")
 
-		fmt.Printf("Review mode — coming in U012\n")
-		fmt.Printf("  Domains: %s\n", domains)
-		fmt.Printf("  Profile: %s\n", profile)
+		if err := db.Init(""); err != nil {
+			return fmt.Errorf("database init: %w", err)
+		}
+		defer db.Close()
+
+		engine := quiz.NewEngine(db.DB)
+
+		var domains []string
+		if domainsStr != "" {
+			domains = strings.Split(domainsStr, ",")
+		}
+
+		model, err := tui.NewReviewModel(engine, domains, profile, difficulty)
+		if err != nil {
+			return fmt.Errorf("init review: %w", err)
+		}
+
+		p := tea.NewProgram(model, tea.WithAltScreen())
+		if _, err := p.Run(); err != nil {
+			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+			os.Exit(1)
+		}
+
+		return nil
 	},
 }
 
 func init() {
 	reviewCmd.Flags().StringP("domains", "d", "", "Comma-separated list of domains to review")
 	reviewCmd.Flags().StringP("profile", "p", "default", "Profile name")
+	reviewCmd.Flags().String("difficulty", "", "Filter by difficulty (easy, medium, hard)")
 }

@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"bufio"
 	"fmt"
 	"os"
 	"strings"
@@ -25,6 +26,7 @@ or practice across all topics.`,
 		domainsStr, _ := cmd.Flags().GetString("domains")
 		count, _ := cmd.Flags().GetInt("count")
 		version, _ := cmd.Flags().GetString("version")
+		difficulty, _ := cmd.Flags().GetString("difficulty")
 
 		if err := db.Init(""); err != nil {
 			return fmt.Errorf("database init: %w", err)
@@ -33,12 +35,33 @@ or practice across all topics.`,
 
 		engine := quiz.NewEngine(db.DB)
 
+		// Check for resumable session
+		if resumeData, err := engine.FindResumableSession("default"); err == nil && resumeData != nil && domainsStr == "" {
+			fmt.Print("You have an unfinished session. Resume? (Y/n): ")
+			reader := bufio.NewReader(os.Stdin)
+			answer, _ := reader.ReadString('\n')
+			answer = strings.TrimSpace(strings.ToLower(answer))
+
+			if answer == "" || answer == "y" || answer == "yes" {
+				session, question, err := engine.LoadResumedSession(resumeData)
+				if err == nil && session != nil {
+					model := tui.ResumeModel(engine, session, question, resumeData.TimeSpent, resumeData.CorrectCount, resumeData.TotalCount)
+					p := tea.NewProgram(model, tea.WithAltScreen())
+					if _, err := p.Run(); err != nil {
+						fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+						os.Exit(1)
+					}
+					return nil
+				}
+			}
+		}
+
 		var domains []string
 		if domainsStr != "" {
 			domains = strings.Split(domainsStr, ",")
 		}
 
-		model, err := tui.DomainPicker(engine, domains, count, version)
+		model, err := tui.DomainPicker(engine, domains, count, version, difficulty)
 		if err != nil {
 			return fmt.Errorf("init TUI: %w", err)
 		}
