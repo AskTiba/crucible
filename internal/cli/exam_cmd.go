@@ -8,9 +8,9 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/spf13/cobra"
 
-	"github.com/yourusername/crucible/internal/db"
-	"github.com/yourusername/crucible/internal/quiz"
-	"github.com/yourusername/crucible/internal/tui"
+	"github.com/AskTiba/crucible/internal/db"
+	"github.com/AskTiba/crucible/internal/quiz"
+	"github.com/AskTiba/crucible/internal/tui"
 )
 
 var examCmd = &cobra.Command{

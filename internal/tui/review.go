@@ -7,8 +7,8 @@ import (
 	"time"
 
 	tea "github.com/charmbracelet/bubbletea"
-	"github.com/yourusername/crucible/internal/db"
-	"github.com/yourusername/crucible/internal/quiz"
+	"github.com/AskTiba/crucible/internal/db"
+	"github.com/AskTiba/crucible/internal/quiz"
 )
 
 type reviewState int

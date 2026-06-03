@@ -1,4 +1,4 @@
-module github.com/yourusername/crucible
+module github.com/AskTiba/crucible
 
 go 1.24.0
 

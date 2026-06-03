@@ -11,7 +11,7 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/yourusername/crucible/internal/db"
+	"github.com/AskTiba/crucible/internal/db"
 )
 
 // Engine manages the lifecycle of a quiz session.

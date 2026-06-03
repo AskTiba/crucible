@@ -11,8 +11,8 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/yourusername/crucible/internal/db"
-	"github.com/yourusername/crucible/internal/fingerprint"
+	"github.com/AskTiba/crucible/internal/db"
+	"github.com/AskTiba/crucible/internal/fingerprint"
 )
 
 // domainRefCounters tracks the next ref_id number per domain.
