@@ -191,6 +191,11 @@ var DomainWeightsV2 = map[string]float64{
 
 var migrationStatements = []string{
 	`ALTER TABLE questions ADD COLUMN ref_id TEXT`,
+	`ALTER TABLE questions ADD COLUMN easiness_factor REAL NOT NULL DEFAULT 2.5`,
+	`ALTER TABLE questions ADD COLUMN review_interval INTEGER NOT NULL DEFAULT 0`,
+	`ALTER TABLE questions ADD COLUMN next_review TEXT`,
+	`ALTER TABLE questions ADD COLUMN consecutive_correct INTEGER NOT NULL DEFAULT 0`,
+	`ALTER TABLE questions ADD COLUMN total_reviews INTEGER NOT NULL DEFAULT 0`,
 }
 
 func runMigrations(db *sql.DB) error {

@@ -71,6 +71,9 @@ go run ./cmd/crucible/ quiz
 # Skip domain picker
 go run ./cmd/crucible/ quiz --domains "IP Connectivity,Network Access"
 
+# SRS review (20 due cards)
+go run ./cmd/crucible/ review --srs
+
 # Quick smoke test
 go run ./cmd/crucible/ quiz -n 5 -d "Network Fundamentals"
 ```

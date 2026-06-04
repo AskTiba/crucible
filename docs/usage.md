@@ -354,18 +354,38 @@ crucible review [flags]
 | `--domains` | `-d` | `""` | Comma-separated list of domains. |
 | `--profile` | `-p` | `default` | Profile name. |
 | `--difficulty` | | `""` | Filter by difficulty (`easy`, `medium`, `hard`). |
+| `--srs` | | `false` | Spaced-repetition mode (show due cards instead of all failures). |
+| `--count` | `-n` | `20` | Number of cards to review (only with `--srs`). |
 
-#### Flow
+#### Flow (plain review)
 
 1. **ALL CLEAR** — if no failed questions are found, shows a green `✓ ALL CLEAR` screen.
 2. **Question screen** — each question is labelled "Previously failed". Select and confirm as normal.
 3. **Feedback screen** — shows "✓ RETRY CORRECT" or "✗ STILL INCORRECT".
 4. **Results screen** — shows retry score. If all retries were correct: `✓ ALL CAUGHT UP`.
 
+#### Flow (SRS review with `--srs`)
+
+1. **Fetch due cards** — questions where `next_review ≤ now` are selected, ordered by oldest review date first.
+2. **Question screen** — same TUI, labelled "Due for review".
+3. **Answer triggers SM-2** — correct = grade 4 (interval grows, EF unchanged); incorrect = grade 0 (interval reset to 1 day, EF decreases by 0.8).
+4. **Results screen** — shows "Cards reviewed" and "Next review: scheduled by SM-2 algorithm".
+
+#### Examples
+
 ```bash
+# Standard review of past failures
 crucible review
+
+# Review specific domains
 crucible review --domains "Subnetting"
 crucible review --difficulty hard
+
+# Spaced-repetition review (20 cards due soonest)
+crucible review --srs
+
+# SRS with 50 cards from a specific domain
+crucible review --srs -n 50 -d "IP Routing"
 ```
 
 ---

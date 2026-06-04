@@ -42,28 +42,42 @@ type ReviewModel struct {
 	height int
 
 	noQuestions bool
+	srsMode     bool
 }
 
-// NewReviewModel creates a review session from previously failed questions.
-func NewReviewModel(engine *quiz.Engine, domains []string, profile string, difficulty string) (ReviewModel, error) {
-	questionIDs, err := engine.FetchFailedQuestions(profile, domains, difficulty)
-	if err != nil {
-		return ReviewModel{}, fmt.Errorf("fetch failed questions: %w", err)
+// NewReviewModel creates a review session. When srsMode is true, it shows due
+// questions using spaced-repetition scheduling instead of all past failures.
+func NewReviewModel(engine *quiz.Engine, domains []string, profile string, difficulty string, srsMode bool, count int) (ReviewModel, error) {
+	var questionIDs []string
+	var err error
+
+	mode := "review"
+	if srsMode {
+		mode = "srs"
+		questionIDs, err = engine.FetchDueQuestions(profile, count, domains, difficulty)
+		if err != nil {
+			return ReviewModel{}, fmt.Errorf("fetch due questions: %w", err)
+		}
+	} else {
+		questionIDs, err = engine.FetchFailedQuestions(profile, domains, difficulty)
+		if err != nil {
+			return ReviewModel{}, fmt.Errorf("fetch failed questions: %w", err)
+		}
 	}
 
 	if len(questionIDs) == 0 {
 		return ReviewModel{
 			engine:      engine,
 			noQuestions: true,
+			srsMode:     srsMode,
 			domainStats: make(map[string]*domainStat),
 		}, nil
 	}
 
-	session, err := engine.StartSession("review", "v1.1", profile, domains, len(questionIDs), difficulty)
+	session, err := engine.StartSession(mode, "v1.1", profile, domains, len(questionIDs), difficulty)
 	if err != nil {
 		return ReviewModel{}, fmt.Errorf("start session: %w", err)
 	}
-	// Override the fetched questions with the failed ones
 	session.Questions = questionIDs
 	session.TotalCount = len(questionIDs)
 
@@ -85,6 +99,7 @@ func NewReviewModel(engine *quiz.Engine, domains []string, profile string, diffi
 		totalCount:  session.TotalCount,
 		answerStart: time.Now(),
 		domainStats: make(map[string]*domainStat),
+		srsMode:     srsMode,
 	}, nil
 }
 
@@ -208,6 +223,10 @@ func (m *ReviewModel) evaluateAnswer() {
 	}
 	if err := m.engine.UpsertProfileStats(m.session.ProfileID, m.question.Domain, m.correct); err != nil {
 	}
+	if m.srsMode {
+		if err := m.engine.UpdateSRS(m.question.ID, m.correct); err != nil {
+		}
+	}
 }
 
 func (m *ReviewModel) advanceQuestion() {
@@ -255,10 +274,20 @@ func (m ReviewModel) noQuestionsView() string {
 		w = 80
 	}
 
-	b.WriteString(titleStyle().Render("REVIEW MODE") + "\n")
+	title := "REVIEW MODE"
+	if m.srsMode {
+		title = "SCHEDULED REVIEW"
+	}
+
+	msg := "No failed questions found. Keep up the great work!"
+	if m.srsMode {
+		msg = "No questions due for review. Come back later!"
+	}
+
+	b.WriteString(titleStyle().Render(title) + "\n")
 	b.WriteString(titleBarStyle(w).Render(strings.Repeat("─", w-4)) + "\n\n")
 	b.WriteString(resultStyle().Foreground(success).Render("✓ ALL CLEAR") + "\n\n")
-	b.WriteString(subtleStyle("No failed questions found. Keep up the great work!") + "\n\n")
+	b.WriteString(subtleStyle(msg) + "\n\n")
 	b.WriteString(keyHelpStyle().Render("Press any key to exit"))
 
 	return appStyle().Render(b.String())
@@ -271,7 +300,11 @@ func (m ReviewModel) reviewQuestionView() string {
 		w = 80
 	}
 
-	b.WriteString(titleStyle().Render("REVIEW MODE") + "\n")
+	title := "REVIEW MODE"
+	if m.srsMode {
+		title = "SCHEDULED REVIEW"
+	}
+	b.WriteString(titleStyle().Render(title) + "\n")
 	b.WriteString(titleBarStyle(w).Render(strings.Repeat("─", w-4)) + "\n\n")
 
 	b.WriteString(progressCountStyle().Render(fmt.Sprintf(" Review %d of %d  •  Retry score: %d/%d (%d%%)",
@@ -289,7 +322,11 @@ func (m ReviewModel) reviewQuestionView() string {
 	b.WriteString(renderProgressBar(m.session.CurrentIdx, m.session.TotalCount, barWidth) + "\n\n")
 
 	if m.question.RefID != "" {
-		b.WriteString(subtleStyle(fmt.Sprintf("❖ %s  •  Previously failed", m.question.RefID)) + "\n")
+		label := "Previously failed"
+		if m.srsMode {
+			label = "Due for review"
+		}
+		b.WriteString(subtleStyle(fmt.Sprintf("❖ %s  •  %s", m.question.RefID, label)) + "\n")
 	}
 	b.WriteString(questionTextStyle(w).Render(cleanQuestionText(m.question.QuestionText)) + "\n\n")
 
@@ -322,7 +359,11 @@ func (m ReviewModel) reviewFeedbackView() string {
 		w = 80
 	}
 
-	b.WriteString(titleStyle().Render("REVIEW MODE") + "\n")
+	title := "REVIEW MODE"
+	if m.srsMode {
+		title = "SCHEDULED REVIEW"
+	}
+	b.WriteString(titleStyle().Render(title) + "\n")
 	b.WriteString(titleBarStyle(w).Render(strings.Repeat("─", w-4)) + "\n\n")
 
 	if m.correct {
@@ -362,7 +403,12 @@ func (m ReviewModel) reviewFeedbackView() string {
 func (m ReviewModel) reviewResultsView() string {
 	var b strings.Builder
 
-	b.WriteString(titleStyle().Render("REVIEW COMPLETE") + "\n")
+	title := "REVIEW COMPLETE"
+	if m.srsMode {
+		title = "SRS REVIEW COMPLETE"
+	}
+
+	b.WriteString(titleStyle().Render(title) + "\n")
 	b.WriteString(titleBarStyle(m.width).Render(strings.Repeat("─", max(m.width-4, 40))) + "\n\n")
 
 	pct := percent(m.correctCount, m.totalCount)
@@ -371,11 +417,15 @@ func (m ReviewModel) reviewResultsView() string {
 	if allCorrect {
 		b.WriteString(resultStyle().Foreground(success).Render("✓ ALL CAUGHT UP") + "\n\n")
 	} else {
-		b.WriteString(resultStyle().Foreground(error_).Render(fmt.Sprintf("✗ %d STILL TO REVIEW", m.totalCount-m.correctCount)) + "\n\n")
+		b.WriteString(resultStyle().Foreground(error_).Render(fmt.Sprintf("✗ %d STILL INCORRECT", m.totalCount-m.correctCount)) + "\n\n")
 	}
 
-	b.WriteString(fmt.Sprintf("  Retry score:  %d/%d (%d%%)\n", m.correctCount, m.totalCount, pct))
-	b.WriteString(fmt.Sprintf("  Duration:     %s\n", formatSeconds(m.timeSpent)))
+	b.WriteString(fmt.Sprintf("  Cards reviewed:  %d/%d (%d%%)\n", m.correctCount, m.totalCount, pct))
+	b.WriteString(fmt.Sprintf("  Duration:        %s\n", formatSeconds(m.timeSpent)))
+
+	if m.srsMode {
+		b.WriteString(fmt.Sprintf("  Next review:     scheduled by SM-2 algorithm\n"))
+	}
 
 	entries := m.reviewDomainBreakdown()
 	if len(entries) > 0 {

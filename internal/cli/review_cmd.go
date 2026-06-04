@@ -19,11 +19,17 @@ var reviewCmd = &cobra.Command{
 	Long: `Review questions you answered incorrectly in previous sessions.
 
 Shows deduplicated failed questions ordered by most recent failure.
-Answers are tracked — getting one right removes it from the review pool.`,
+Answers are tracked — getting one right removes it from the review pool.
+
+Use --srs for spaced-repetition scheduling: shows questions due for
+review, ordered by next review date. After each answer the SM-2
+algorithm updates the review schedule.`,
 	RunE: func(cmd *cobra.Command, args []string) error {
 		domainsStr, _ := cmd.Flags().GetString("domains")
 		profile, _ := cmd.Flags().GetString("profile")
 		difficulty, _ := cmd.Flags().GetString("difficulty")
+		srsMode, _ := cmd.Flags().GetBool("srs")
+		count, _ := cmd.Flags().GetInt("count")
 
 		if err := db.Init(""); err != nil {
 			return fmt.Errorf("database init: %w", err)
@@ -37,7 +43,7 @@ Answers are tracked — getting one right removes it from the review pool.`,
 			domains = strings.Split(domainsStr, ",")
 		}
 
-		model, err := tui.NewReviewModel(engine, domains, profile, difficulty)
+		model, err := tui.NewReviewModel(engine, domains, profile, difficulty, srsMode, count)
 		if err != nil {
 			return fmt.Errorf("init review: %w", err)
 		}
@@ -56,4 +62,6 @@ func init() {
 	reviewCmd.Flags().StringP("domains", "d", "", "Comma-separated list of domains to review")
 	reviewCmd.Flags().StringP("profile", "p", "default", "Profile name")
 	reviewCmd.Flags().String("difficulty", "", "Filter by difficulty (easy, medium, hard)")
+	reviewCmd.Flags().Bool("srs", false, "Spaced-repetition mode (show due cards)")
+	reviewCmd.Flags().IntP("count", "n", 20, "Number of cards (only with --srs)")
 }

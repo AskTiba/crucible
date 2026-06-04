@@ -50,6 +50,7 @@ make exam   # full 102-question timed exam
 | 🎚 | **Difficulty Filter** | Practice only easy/medium/hard questions |
 | ♻ | **Dedup Import** | SHA-256 fingerprinting prevents duplicate questions |
 | 🏷 | **v2.0 Blueprint** | 1,285 questions tagged for both v1.1 and v2.0 blueprints |
+| 🧠 | **Spaced Repetition** | SM-2 algorithm schedules reviews based on performance |
 
 ---
 
@@ -256,7 +257,7 @@ Requires Go 1.24+.
 | Difficulty filter | ✅ Complete |
 | Difficulty backfill (heuristic) | ✅ Complete |
 | v2.0 Blueprint question tagging | ✅ Complete |
-| Spaced repetition (U014) | 🔲 Planned |
+| Spaced repetition (SM-2 scheduling) | ✅ Complete |
 
 ---
 
