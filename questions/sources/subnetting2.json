@@ -202,7 +202,7 @@
   {
     "question": "You have network address 172.20.0.0 and need three subnets with 50, 60, and 100 hosts. What single subnet mask would accommodate all three?",
     "options": ["255.255.255.128", "255.255.255.0", "255.255.254.0", "255.255.255.192"],
-    "correct": 1,
+    "correct": 0,
     "category": "Subnetting & VLSM",
     "explanation": "The largest need is 100 hosts. 100 + 2 = 102, round up to 128 = 2^7. 7 host bits = /25 = 255.255.255.128. This provides 126 hosts per subnet, enough for the largest requirement.",
     "difficulty": "medium"
