@@ -219,7 +219,7 @@ func (m *ReviewModel) advanceQuestion() {
 
 	if m.session.CurrentIdx >= m.session.TotalCount {
 		m.state = reviewStateResults
-		if err := m.engine.CompleteSession(m.session.ID, m.correctCount, m.totalCount); err != nil {
+		if err := m.engine.CompleteSession(m.session.ID, m.correctCount, m.totalCount, m.timeSpent); err != nil {
 		}
 		return
 	}

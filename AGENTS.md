@@ -9,6 +9,8 @@ make subnet      # 10 subnetting-only questions
 make exam        # full exam (100 questions, timed)
 
 make seed        # import/update questions from sources
+make progress    # view progress dashboard
+make stats       # same as make progress
 make test        # run all tests
 make test-ui     # TUI tests only (faster)
 make test-domain # domain picker tests only

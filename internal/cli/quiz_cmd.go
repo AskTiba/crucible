@@ -27,6 +27,7 @@ or practice across all topics.`,
 		count, _ := cmd.Flags().GetInt("count")
 		version, _ := cmd.Flags().GetString("version")
 		difficulty, _ := cmd.Flags().GetString("difficulty")
+		profile, _ := cmd.Flags().GetString("profile")
 
 		if err := db.Init(""); err != nil {
 			return fmt.Errorf("database init: %w", err)
@@ -36,7 +37,7 @@ or practice across all topics.`,
 		engine := quiz.NewEngine(db.DB)
 
 		// Check for resumable session
-		if resumeData, err := engine.FindResumableSession("default"); err == nil && resumeData != nil && domainsStr == "" {
+		if resumeData, err := engine.FindResumableSession(profile); err == nil && resumeData != nil && domainsStr == "" {
 			fmt.Print("You have an unfinished session. Resume? (Y/n): ")
 			reader := bufio.NewReader(os.Stdin)
 			answer, _ := reader.ReadString('\n')
@@ -61,7 +62,7 @@ or practice across all topics.`,
 			domains = strings.Split(domainsStr, ",")
 		}
 
-		model, err := tui.DomainPicker(engine, domains, count, version, difficulty)
+		model, err := tui.DomainPicker(engine, domains, count, version, difficulty, profile)
 		if err != nil {
 			return fmt.Errorf("init TUI: %w", err)
 		}
@@ -81,4 +82,5 @@ func init() {
 	quizCmd.Flags().IntP("count", "n", 20, "Number of questions (1-200)")
 	quizCmd.Flags().String("difficulty", "", "Filter by difficulty (easy, medium, hard)")
 	quizCmd.Flags().StringP("version", "v", "v1.1", "Exam blueprint version (v1.1, v2.0)")
+	quizCmd.Flags().StringP("profile", "p", "default", "Profile name")
 }

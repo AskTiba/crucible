@@ -255,7 +255,7 @@ func (m *ExamModel) advanceQuestion() {
 
 func (m *ExamModel) finish() {
 	m.state = examStateResults
-	if err := m.engine.CompleteSession(m.session.ID, m.correctCount, m.totalCount); err != nil {
+	if err := m.engine.CompleteSession(m.session.ID, m.correctCount, m.totalCount, m.timeSpent); err != nil {
 	}
 	m.engine.ClearResumeState(m.session.ID)
 }

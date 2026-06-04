@@ -44,6 +44,10 @@ make exam   # full 102-question timed exam
 | 🔒 | **No CGO** | Pure Go binary — no platform-specific dependencies |
 | 📦 | **Tiny Binary** | 2.5 MB, ~5ms startup |
 | 📊 | **Pass/Fail** | 82.5% threshold matching real CCNA |
+| 🔄 | **Review Mode** | Retry previously missed questions, track improvement |
+| 📈 | **Progress Dashboard** | Per-domain accuracy stats, streaks, weakest-domain highlight |
+| 💾 | **Session Resume** | Ctrl+C saves state — resume where you left off |
+| 🎚 | **Difficulty Filter** | Practice only easy/medium/hard questions |
 | ♻ | **Dedup Import** | SHA-256 fingerprinting prevents duplicate questions |
 
 ---
@@ -82,8 +86,8 @@ crucible exam -v v2.0
 | `crucible exam` | Timed exam simulation (102 Q, 120 min) |
 | `crucible seed` | Import questions from JSON source files |
 | `crucible backfill-refids` | Assign human-readable IDs to questions |
-| `crucible progress` | Study statistics *(coming in U010)* |
-| `crucible review` | Review missed questions *(coming in U012)* |
+| `crucible progress` | Progress dashboard with per-domain stats and streaks |
+| `crucible review` | Review previously missed questions |
 
 ### `quiz` — Practice Mode
 
@@ -230,12 +234,13 @@ Requires Go 1.24+.
 |---------|--------|
 | Practice quiz with domain picker | ✅ Complete |
 | Blueprint-weighted question selection | ✅ Complete |
-| Timed exam mode (U011) | ✅ Complete |
-| Progress dashboard (U010) | 🔲 Planned |
-| Review missed questions (U012) | 🔲 Planned |
+| Timed exam mode | ✅ Complete |
+| Session resume on SIGINT | ✅ Complete |
+| Progress dashboard | ✅ Complete |
+| Review missed questions | ✅ Complete |
+| Difficulty filter | ✅ Complete |
 | Spaced repetition (U014) | 🔲 Planned |
 | v2.0 question tagging | 🔲 Planned |
-| Session resume on SIGINT | 🔲 Planned |
 
 ---
 

@@ -14,8 +14,8 @@
   - [`exam` — Timed Exam Simulation](#exam--timed-exam-simulation)
   - [`seed` — Import Questions](#seed--import-questions)
   - [`backfill-refids` — Assign Reference IDs](#backfill-refids--assign-reference-ids)
-  - [`progress` — Study Statistics (coming)](#progress--study-statistics-coming)
-  - [`review` — Review Missed Questions (coming)](#review--review-missed-questions-coming)
+  - [`progress` — Progress Dashboard](#progress--progress-dashboard)
+  - [`review` — Review Missed Questions](#review--review-missed-questions)
 - [Makefile Quick Reference](#makefile-quick-reference)
 - [TUI Controls](#tui-controls)
 - [Scoring & Passing Thresholds](#scoring--passing-thresholds)
@@ -83,7 +83,8 @@ crucible quiz [flags]
 | `--domains` | `-d` | `""` | Comma-separated list of domains (no spaces). Omit to show the domain picker. |
 | `--count` | `-n` | `20` | Number of questions (1–200). |
 | `--version` | `-v` | `v1.1` | Blueprint version (`v1.1` or `v2.0`). |
-| `--difficulty` | | `""` | (Not yet wired) Filter by difficulty. |
+| `--difficulty` | | `""` | Filter by difficulty (`easy`, `medium`, `hard`). |
+| `--profile` | `-p` | `default` | Profile name for session tracking and resume. |
 
 #### Examples
 
@@ -99,6 +100,9 @@ crucible quiz -n 20 -d "Subnetting"
 
 # All domains, v2.0 blueprint, 8 questions
 crucible quiz -n 8 -v v2.0
+
+# 10 hard-difficulty questions from IP Connectivity
+crucible quiz -n 10 -d "IP Connectivity" --difficulty hard
 ```
 
 #### Flow
@@ -126,6 +130,7 @@ crucible exam [flags]
 | `--count` | `-n` | `102` | Number of questions (1–200). Matches real CCNA. |
 | `--version` | `-v` | `v1.1` | Blueprint version (`v1.1` or `v2.0`). |
 | `--time` | `-t` | `120` | Time limit in minutes. |
+| `--difficulty` | | `""` | Filter by difficulty (`easy`, `medium`, `hard`). |
 
 #### Examples
 
@@ -233,9 +238,9 @@ Backfilled 0 questions with ref_ids
 
 ---
 
-### `progress` — Study Statistics (coming)
+### `progress` — Progress Dashboard
 
-*Not yet implemented — planned for U010.*
+View your study history, per-domain accuracy, streaks, and weak-spot analysis.
 
 ```bash
 crucible progress [flags]
@@ -245,13 +250,24 @@ crucible progress [flags]
 |------|-------|---------|-------------|
 | `--profile` | `-p` | `default` | Profile name. |
 
-Will show study history, per-domain accuracy, streaks, and weak-spot analysis.
+#### Display
+
+1. **Overall** — total sessions, questions answered, average score (%), total time spent.
+2. **By Domain** — per-domain correct/attempted with percentage. The weakest domain (lowest accuracy) is marked with `←` and rendered in red.
+3. **Streaks** — current and best correct-answer streaks per domain.
+
+```bash
+crucible progress
+crucible progress --profile custom
+```
 
 ---
 
-### `review` — Review Missed Questions (coming)
 
-*Not yet implemented — planned for U012.*
+
+### `review` — Review Missed Questions
+
+Review questions you answered incorrectly in previous sessions. Shows deduplicated failures ordered by most recent first.
 
 ```bash
 crucible review [flags]
@@ -261,8 +277,20 @@ crucible review [flags]
 |------|-------|---------|-------------|
 | `--domains` | `-d` | `""` | Comma-separated list of domains. |
 | `--profile` | `-p` | `default` | Profile name. |
+| `--difficulty` | | `""` | Filter by difficulty (`easy`, `medium`, `hard`). |
 
-Will show previously missed questions for review with spaced repetition.
+#### Flow
+
+1. **ALL CLEAR** — if no failed questions are found, shows a green `✓ ALL CLEAR` screen.
+2. **Question screen** — each question is labelled "Previously failed". Select and confirm as normal.
+3. **Feedback screen** — shows "✓ RETRY CORRECT" or "✗ STILL INCORRECT".
+4. **Results screen** — shows retry score. If all retries were correct: `✓ ALL CAUGHT UP`.
+
+```bash
+crucible review
+crucible review --domains "Subnetting"
+crucible review --difficulty hard
+```
 
 ---
 
@@ -273,7 +301,7 @@ Will show previously missed questions for review with spaced repetition.
 | `make quiz` | `crucible quiz -n 10` (10 questions, domain picker) |
 | `make play` | `crucible quiz -n 20` (20 questions, domain picker) |
 | `make subnet` | `crucible quiz -n 10 -d "Subnetting"` (10 subnetting questions) |
-| `make exam` | `crucible exam -n 100 --time 120` (100 questions, 120 min) |
+| `make exam` | `crucible exam -n 102 --time 120` (102 questions, 120 min) |
 | `make seed` | `crucible seed` (import all questions) |
 | `make build` | Build stripped binary to `dist/crucible` |
 | `make test` | Run all tests |

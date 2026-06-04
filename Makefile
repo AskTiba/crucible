@@ -24,7 +24,7 @@ subnet: build
 ## Exam simulation (100 questions, 120 min timer)
 .PHONY: exam
 exam: build
-	./dist/$(BINARY_NAME) exam -n 100 --time 120
+	./dist/$(BINARY_NAME) exam -n 102 --time 120
 
 ## Re-import all questions from sources
 .PHONY: seed
@@ -37,8 +37,8 @@ review: build
 	./dist/$(BINARY_NAME) review
 
 ## View stats
-.PHONY: stats
-stats: build
+.PHONY: stats progress
+stats progress: build
 	./dist/$(BINARY_NAME) progress
 
 ## Show this help
@@ -54,7 +54,8 @@ help:
 	@echo "  make review   Review previously failed questions"
 	@echo ""
 	@echo "Stats:"
-	@echo "  make stats    View progress dashboard"
+	@echo "  make stats     View progress dashboard"
+	@echo "  make progress  View progress dashboard"
 	@echo ""
 	@echo "Import:"
 	@echo "  make seed     Import all questions from sources"

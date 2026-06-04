@@ -195,16 +195,16 @@ func (e *Engine) SaveAnswer(sessionID, questionID string, selectedIndices []int,
 }
 
 // CompleteSession finalizes a quiz session with the final score.
-func (e *Engine) CompleteSession(sessionID string, correctCount, totalCount int) error {
+func (e *Engine) CompleteSession(sessionID string, correctCount, totalCount, durationSecs int) error {
 	score := 0.0
 	if totalCount > 0 {
 		score = (float64(correctCount) / float64(totalCount)) * 100.0
 	}
 	_, err := e.db.Exec(`
 		UPDATE quiz_sessions
-		SET correct_count = ?, score = ?, completed_at = datetime('now'), status = 'completed'
+		SET correct_count = ?, score = ?, duration_secs = ?, completed_at = datetime('now'), status = 'completed'
 		WHERE id = ?`,
-		correctCount, score, sessionID)
+		correctCount, score, durationSecs, sessionID)
 	if err != nil {
 		return fmt.Errorf("update session: %w", err)
 	}
@@ -389,6 +389,7 @@ type ResumeData struct {
 	TotalCount   int    `json:"totalCount"`
 	TimeSpent    int    `json:"timeSpent"`
 	Mode         string `json:"mode"`
+	Difficulty   string `json:"difficulty"`
 }
 
 // SaveResumeState stores the resume state for a session.
@@ -466,7 +467,7 @@ func (e *Engine) LoadResumedSession(data *ResumeData) (*Session, *db.Question, e
 	// Get all question IDs that were in the session
 	// Since we don't store the full list, re-query from domains
 	// But the original session's question set is lost — we approximate
-	questionIDs, err := e.fetchQuestionIDs(bpVer, domains, qCount, "")
+	questionIDs, err := e.fetchQuestionIDs(bpVer, domains, qCount, data.Difficulty)
 	if err != nil {
 		return nil, nil, err
 	}
