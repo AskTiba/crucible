@@ -18,10 +18,6 @@ type scoredQuestion struct {
 	NewDiff  string
 }
 
-func init() {
-	rootCmd.AddCommand(backfillDiffCmd)
-}
-
 var backfillDiffCmd = &cobra.Command{
 	Use:   "backfill-difficulty",
 	Short: "Assign difficulty tags (easy/medium/hard) to all questions",
@@ -32,14 +28,19 @@ number of correct answers, text length, explanation length, and domain.
 The score distribution is split into thirds: bottom third → easy,
 middle → medium, top third → hard.
 
+With --from-stats, questions with 5+ attempts override the heuristic
+based on actual user performance: ≥80% correct → easy, ≤50% → hard.
+
 Idempotent — safe to re-run after new questions are imported.`,
 	RunE: func(cmd *cobra.Command, args []string) error {
+		fromStats, _ := cmd.Flags().GetBool("from-stats")
+
 		if err := db.Init(""); err != nil {
 			return fmt.Errorf("database init: %w", err)
 		}
 		defer db.Close()
 
-		n, changes, err := backfillDifficulty(db.DB)
+		n, changes, err := backfillDifficulty(db.DB, fromStats)
 		if err != nil {
 			return fmt.Errorf("backfill difficulty: %w", err)
 		}
@@ -51,7 +52,13 @@ Idempotent — safe to re-run after new questions are imported.`,
 	},
 }
 
-func backfillDifficulty(d *sql.DB) (int, map[string]int, error) {
+func init() {
+	rootCmd.AddCommand(backfillDiffCmd)
+	backfillDiffCmd.Flags().Bool("from-stats", false,
+		"Override heuristic with performance stats (requires 5+ attempts per question)")
+}
+
+func backfillDifficulty(d *sql.DB, fromStats bool) (int, map[string]int, error) {
 	rows, err := d.Query(`
 		SELECT id, difficulty, question_type, choices, correct_indices,
 		       question_text, COALESCE(explanation, ''), domain
@@ -92,6 +99,35 @@ func backfillDifficulty(d *sql.DB) (int, map[string]int, error) {
 
 	thresholds := computeThresholds(questions)
 
+	// Build performance overrides if --from-stats
+	perfOverride := make(map[string]string)
+	if fromStats {
+		pRows, err := d.Query(`
+			SELECT id, times_correct, times_used FROM questions
+			WHERE status = 'published' AND times_used >= 5`)
+		if err != nil {
+			return 0, nil, err
+		}
+		for pRows.Next() {
+			var id string
+			var correct, used int
+			if err := pRows.Scan(&id, &correct, &used); err != nil {
+				pRows.Close()
+				return 0, nil, err
+			}
+			rate := float64(correct) / float64(used) * 100
+			switch {
+			case rate >= 80:
+				perfOverride[id] = "easy"
+			case rate <= 50:
+				perfOverride[id] = "hard"
+			default:
+				perfOverride[id] = "medium"
+			}
+		}
+		pRows.Close()
+	}
+
 	changes := map[string]int{"easy": 0, "medium": 0, "hard": 0}
 	tx, err := d.Begin()
 	if err != nil {
@@ -108,6 +144,9 @@ func backfillDifficulty(d *sql.DB) (int, map[string]int, error) {
 	updated := 0
 	for i, q := range questions {
 		newDiff := assignDifficulty(q.Score, thresholds)
+		if override, ok := perfOverride[q.ID]; ok && override != newDiff {
+			newDiff = override
+		}
 		if newDiff == q.OldDiff {
 			continue
 		}

@@ -247,11 +247,19 @@ Analyse question properties and assign difficulty tags (easy/medium/hard) using 
 crucible backfill-difficulty
 ```
 
-There are no flags. The command:
-1. Scores every published question (0–100) using multi-factor heuristics.
-2. Sorts all scores and splits into three equal buckets: bottom third → `easy`, middle → `medium`, top third → `hard`.
-3. Updates only questions whose difficulty changed (skips unchanged).
-4. Prints a summary: `easy: X   medium: Y   hard: Z`.
+#### Flags
+
+| Flag | Default | Description |
+|------|---------|-------------|
+| `--from-stats` | `false` | Override heuristic with actual performance stats (requires ≥5 attempts per question). |
+
+#### What it does
+
+1. **Heuristic pass**: scores every published question (0–100) using question type, choice count, correct answer count, text length, explanation length, and domain.
+2. **Distribution**: splits scores into three equal buckets — bottom third → `easy`, middle → `medium`, top third → `hard`.
+3. **Performance override** (with `--from-stats`): questions attempted 5+ times get their difficulty adjusted by actual correct rate — ≥80% → `easy`, ≤50% → `hard`, otherwise → `medium`.
+4. Updates only questions whose difficulty changed.
+5. Prints a summary: `easy: X   medium: Y   hard: Z`.
 
 ```bash
 $ crucible backfill-difficulty
