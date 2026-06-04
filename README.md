@@ -86,6 +86,7 @@ crucible exam -v v2.0
 | `crucible exam` | Timed exam simulation (102 Q, 120 min) |
 | `crucible seed` | Import questions from JSON source files |
 | `crucible backfill-refids` | Assign human-readable IDs to questions |
+| `crucible backfill-difficulty` | Assign difficulty tags (easy/medium/hard) via heuristic scoring |
 | `crucible progress` | Progress dashboard with per-domain stats and streaks |
 | `crucible review` | Review previously missed questions |
 
@@ -239,6 +240,7 @@ Requires Go 1.24+.
 | Progress dashboard | ✅ Complete |
 | Review missed questions | ✅ Complete |
 | Difficulty filter | ✅ Complete |
+| Difficulty backfill (heuristic) | ✅ Complete |
 | Spaced repetition (U014) | 🔲 Planned |
 | v2.0 question tagging | 🔲 Planned |
 

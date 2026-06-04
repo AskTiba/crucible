@@ -14,6 +14,7 @@
   - [`exam` — Timed Exam Simulation](#exam--timed-exam-simulation)
   - [`seed` — Import Questions](#seed--import-questions)
   - [`backfill-refids` — Assign Reference IDs](#backfill-refids--assign-reference-ids)
+  - [`backfill-difficulty` — Assign Difficulty Tags](#backfill-difficulty--assign-difficulty-tags)
   - [`progress` — Progress Dashboard](#progress--progress-dashboard)
   - [`review` — Review Missed Questions](#review--review-missed-questions)
 - [Makefile Quick Reference](#makefile-quick-reference)
@@ -235,6 +236,32 @@ There are no flags. The command:
 $ crucible backfill-refids
 Backfilled 0 questions with ref_ids
 ```
+
+---
+
+### `backfill-difficulty` — Assign Difficulty Tags
+
+Analyse question properties and assign difficulty tags (easy/medium/hard) using a heuristic scoring model. Factors in: question type, choice count, correct answer count, text length, explanation length, and domain.
+
+```bash
+crucible backfill-difficulty
+```
+
+There are no flags. The command:
+1. Scores every published question (0–100) using multi-factor heuristics.
+2. Sorts all scores and splits into three equal buckets: bottom third → `easy`, middle → `medium`, top third → `hard`.
+3. Updates only questions whose difficulty changed (skips unchanged).
+4. Prints a summary: `easy: X   medium: Y   hard: Z`.
+
+```bash
+$ crucible backfill-difficulty
+Tagged 798 questions with difficulty:
+  easy:   238
+  medium: 0
+  hard:   560
+```
+
+Idempotent — safe to re-run after importing new questions.
 
 ---
 

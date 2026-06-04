@@ -17,7 +17,7 @@ func commandCategory(name string) string {
 		return "Practice"
 	case "progress":
 		return "Stats"
-	case "seed", "backfill-refids":
+	case "seed", "backfill-refids", "backfill-difficulty":
 		return "Data"
 	default:
 		return "System"
