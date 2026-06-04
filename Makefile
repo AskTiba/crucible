@@ -41,6 +41,14 @@ review: build
 stats progress: build
 	./dist/$(BINARY_NAME) progress
 
+## Quick smoke test — build, test, check health
+.PHONY: smoke-test
+smoke-test: build
+	@echo "=== Crucible Smoke Test ==="
+	@go test ./... -count=1 > /dev/null 2>&1 && echo "  ✓ Tests pass" || echo "  ✗ Tests failed"
+	@./dist/$(BINARY_NAME) doctor
+	@echo "=== Done ==="
+
 ## Show this help
 .PHONY: help
 help:

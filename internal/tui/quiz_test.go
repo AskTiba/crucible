@@ -164,10 +164,25 @@ func TestSessionStartedMsg_error(t *testing.T) {
 	m := Model{state: stateDomainSelect}
 
 	msg := sessionStartedMsg{err: errTest}
-	_, cmd := m.Update(msg)
+	m2, cmd := m.Update(msg)
+	updated := m2.(Model)
 
+	if cmd != nil {
+		t.Error("error should not produce a command")
+	}
+	if updated.state != stateError {
+		t.Errorf("expected stateError, got %d", updated.state)
+	}
+	if updated.errMsg != errTest.Error() {
+		t.Errorf("expected errMsg %q, got %q", errTest.Error(), updated.errMsg)
+	}
+}
+
+func TestSessionStartedMsg_errorKeyQuits(t *testing.T) {
+	m := Model{state: stateError, errMsg: "test error"}
+	_, cmd := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'q'}})
 	if !isQuitCmd(cmd) {
-		t.Error("session start error should quit")
+		t.Error("key press in stateError should quit")
 	}
 }
 

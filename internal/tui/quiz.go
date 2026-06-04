@@ -24,6 +24,7 @@ const (
 	stateQuestion
 	stateFeedback
 	stateResults
+	stateError
 )
 
 type Model struct {
@@ -55,6 +56,8 @@ type Model struct {
 
 	width  int
 	height int
+
+	errMsg string
 }
 
 type domainStat struct {
@@ -168,7 +171,9 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 	case sessionStartedMsg:
 		if msg.err != nil {
-			return m, tea.Quit
+			m.errMsg = msg.err.Error()
+			m.state = stateError
+			return m, nil
 		}
 		m.state = stateQuestion
 		m.session = msg.session
@@ -192,6 +197,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m.updateFeedback(msg)
 		case stateResults:
 			return m.updateResults(msg)
+		case stateError:
+			return m, tea.Quit
 		}
 	}
 
@@ -364,6 +371,8 @@ func (m Model) View() string {
 		return m.feedbackView()
 	case stateResults:
 		return m.resultsView()
+	case stateError:
+		return m.errorView()
 	}
 	return ""
 }
@@ -533,6 +542,23 @@ func (m Model) resultsView() string {
 	}
 
 	b.WriteString(keyHelpStyle().Render("\nEnter/q: exit"))
+
+	return appStyle().Render(b.String())
+}
+
+// ── Error view ─────────────────────────────────────────────────
+
+func (m Model) errorView() string {
+	var b strings.Builder
+	w := m.width
+	if w < 10 {
+		w = 80
+	}
+
+	b.WriteString(titleStyle().Foreground(error_).Render("ERROR") + "\n")
+	b.WriteString(titleBarStyle(w).Render(strings.Repeat("─", w-4)) + "\n\n")
+	b.WriteString(resultStyle().Foreground(error_).Render("✗ " + m.errMsg) + "\n\n")
+	b.WriteString(keyHelpStyle().Render("Press any key to exit"))
 
 	return appStyle().Render(b.String())
 }
