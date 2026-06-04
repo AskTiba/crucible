@@ -59,7 +59,6 @@ func nextRefID(domain string) string {
 func ImportQuestions(d *sql.DB, sourcePath string, force bool) (*ImportResult, error) {
 	result := &ImportResult{}
 
-	// Determine what to import
 	var files []string
 	info, err := os.Stat(sourcePath)
 	if err != nil {
@@ -84,29 +83,14 @@ func ImportQuestions(d *sql.DB, sourcePath string, force bool) (*ImportResult, e
 		return nil, fmt.Errorf("no JSON files found in %s", sourcePath)
 	}
 
-	// Prepare insert statement
-	insertStmt, err := d.Prepare(`
-		INSERT OR IGNORE INTO questions
-			(id, fingerprint, exam_family, blueprint_ver, domain, topic_id,
-			 question_text, question_type, choices, correct_indices,
-			 explanation, difficulty, tags, source, status, ref_id)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-	`)
-	if err != nil {
-		return nil, fmt.Errorf("prepare insert: %w", err)
-	}
-	defer insertStmt.Close()
-
 	tx, err := d.Begin()
 	if err != nil {
 		return nil, fmt.Errorf("begin transaction: %w", err)
 	}
 	defer tx.Rollback()
 
-	stmt := tx.Stmt(insertStmt)
-
 	for _, filePath := range files {
-		fileResult, err := importFile(stmt, filePath, force)
+		fileResult, err := importFile(tx, filePath, force)
 		if err != nil {
 			result.Errors = append(result.Errors, fmt.Sprintf("%s: %v", filePath, err))
 			result.ErrorCount++
@@ -129,7 +113,7 @@ func ImportQuestions(d *sql.DB, sourcePath string, force bool) (*ImportResult, e
 	return result, nil
 }
 
-func importFile(stmt *sql.Stmt, filePath string, force bool) (*ImportResult, error) {
+func importFile(tx *sql.Tx, filePath string, force bool) (*ImportResult, error) {
 	result := &ImportResult{}
 
 	data, err := os.ReadFile(filePath)
@@ -143,6 +127,36 @@ func importFile(stmt *sql.Stmt, filePath string, force bool) (*ImportResult, err
 	}
 
 	result.Total = len(sources)
+
+	insertStmt, err := tx.Prepare(`
+		INSERT OR IGNORE INTO questions
+			(id, fingerprint, exam_family, blueprint_ver, domain, topic_id,
+			 question_text, question_type, choices, correct_indices,
+			 explanation, difficulty, tags, source, status, ref_id)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+	`)
+	if err != nil {
+		return nil, fmt.Errorf("prepare insert: %w", err)
+	}
+	defer insertStmt.Close()
+
+	var updateStmt *sql.Stmt
+	if force {
+		updateStmt, err = tx.Prepare(`
+			UPDATE questions SET
+				domain = ?, topic_id = ?,
+				question_text = ?, question_type = ?,
+				choices = ?, correct_indices = ?,
+				explanation = ?, difficulty = ?,
+				tags = ?, source = ?,
+				updated_at = datetime('now')
+			WHERE fingerprint = ?
+		`)
+		if err != nil {
+			return nil, fmt.Errorf("prepare update: %w", err)
+		}
+		defer updateStmt.Close()
+	}
 
 	for _, src := range sources {
 		normalized, err := normalize(src)
@@ -176,13 +190,36 @@ func importFile(stmt *sql.Stmt, filePath string, force bool) (*ImportResult, err
 		}
 
 		refID := nextRefID(normalized.Domain)
-		res, err := stmt.Exec(
+		source := fmt.Sprintf("z-eq/%s", filepath.Base(filePath))
+
+		if force {
+			res, err := updateStmt.Exec(
+				normalized.Domain, source,
+				normalized.QuestionText, normalized.QuestionType,
+				string(choicesJSON), string(correctIndicesJSON),
+				normalized.Explanation, normalized.Difficulty,
+				string(tagsJSON), normalized.Source,
+				fp,
+			)
+			if err != nil {
+				result.Errors = append(result.Errors, fmt.Sprintf("update: %v", err))
+				result.ErrorCount++
+				continue
+			}
+			n, _ := res.RowsAffected()
+			if n > 0 {
+				result.Imported++
+				continue
+			}
+		}
+
+		res, err := insertStmt.Exec(
 			uuid.New().String(),
 			fp,
 			"ccna",
 			"v1.1",
 			normalized.Domain,
-			fmt.Sprintf("z-eq/%s", filepath.Base(filePath)),
+			source,
 			normalized.QuestionText,
 			normalized.QuestionType,
 			string(choicesJSON),
