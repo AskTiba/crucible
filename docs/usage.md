@@ -15,6 +15,7 @@
   - [`seed` — Import Questions](#seed--import-questions)
   - [`backfill-refids` — Assign Reference IDs](#backfill-refids--assign-reference-ids)
   - [`backfill-difficulty` — Assign Difficulty Tags](#backfill-difficulty--assign-difficulty-tags)
+  - [`backfill-blueprint` — Create v2.0 Questions](#backfill-blueprint--create-v20-questions)
   - [`progress` — Progress Dashboard](#progress--progress-dashboard)
   - [`review` — Review Missed Questions](#review--review-missed-questions)
 - [Makefile Quick Reference](#makefile-quick-reference)
@@ -273,6 +274,46 @@ Idempotent — safe to re-run after importing new questions.
 
 ---
 
+### `backfill-blueprint` — Create v2.0 Questions
+
+Duplicate all published v1.1 questions as v2.0 entries with mapped domains. This makes the `--version v2.0` flag actually return questions instead of zero results.
+
+```bash
+crucible backfill-blueprint
+```
+
+#### Domain Mapping
+
+| v1.1 Domain | v2.0 Domain |
+|-------------|-------------|
+| Network Fundamentals | Network Infrastructure and Connectivity |
+| Network Access | Switching and Network Access |
+| IP Connectivity | IP Routing |
+| Security Fundamentals | Network Services and Security |
+| IP Services | Network Services and Security |
+| Automation and Programmability | AI, Network Operations and Management |
+| Subnetting | IP Routing |
+
+#### How it works
+
+1. Queries all published v1.1 questions.
+2. Maps each to a v2.0 domain.
+3. Inserts a new row with `blueprint_ver = 'v2.0'`, new UUID, modified fingerprint, and mapped domain.
+4. Skips questions that already have a v2.0 counterpart (idempotent).
+
+After running, `crucible quiz -v v2.0` and `crucible exam -v v2.0` will draw from the v2.0 question pool with v2.0 domain weights.
+
+```bash
+$ crucible backfill-blueprint
+v2.0 blueprint backfill complete:
+  created: 1285
+  skipped: 0
+```
+
+Idempotent — safe to re-run.
+
+---
+
 ### `progress` — Progress Dashboard
 
 View your study history, per-domain accuracy, streaks, and weak-spot analysis.
@@ -412,6 +453,8 @@ If a domain (like `Subnetting`) has no blueprint weight, questions are distribut
 
 ## Question Domains & Counts
 
+### v1.1
+
 | Domain | Count | Ref ID Prefix |
 |--------|-------|---------------|
 | Network Fundamentals | 483 | `NET-XXX` |
@@ -421,7 +464,20 @@ If a domain (like `Subnetting`) has no blueprint weight, questions are distribut
 | IP Services | 68 | `IPS-XXX` |
 | Automation and Programmability | 59 | `AUT-XXX` |
 | Subnetting | 195 | `SUB-XXX` |
-| **Total** | **1,285** | |
+| **Total (v1.1)** | **1,285** | |
+
+### v2.0
+
+| Domain | Count | Ref ID Prefix |
+|--------|-------|---------------|
+| Network Infrastructure and Connectivity | 483 | `NIC-XXX` |
+| Switching and Network Access | 210 | `SNA-XXX` |
+| IP Routing | 342 | `IPR-XXX` |
+| Network Services and Security | 191 | `NSS-XXX` |
+| AI, Network Operations and Management | 59 | `AIM-XXX` |
+| **Total (v2.0)** | **1,285** | |
+
+**Combined total**: 2,570 questions across both blueprint versions.
 
 `ref_id` values are human-readable identifiers like `NET-042`, `SUB-195`.
 

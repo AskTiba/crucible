@@ -158,13 +158,18 @@ type ProfileStats struct {
 // DomainWeights maps exam domains to their percentage weights.
 // DomainPrefix maps domains to short ref_id prefixes.
 var DomainPrefix = map[string]string{
-	"Network Fundamentals":           "NET",
-	"Network Access":                 "NAC",
-	"IP Connectivity":                "IPC",
-	"IP Services":                    "IPS",
-	"Security Fundamentals":          "SEC",
-	"Automation and Programmability": "AUT",
-	"Subnetting":                     "SUB",
+	"Network Fundamentals":                    "NET",
+	"Network Access":                          "NAC",
+	"IP Connectivity":                         "IPC",
+	"IP Services":                             "IPS",
+	"Security Fundamentals":                   "SEC",
+	"Automation and Programmability":          "AUT",
+	"Subnetting":                              "SUB",
+	"Network Infrastructure and Connectivity": "NIC",
+	"Switching and Network Access":            "SNA",
+	"IP Routing":                              "IPR",
+	"Network Services and Security":           "NSS",
+	"AI, Network Operations and Management":   "AIM",
 }
 
 var DomainWeightsV1 = map[string]float64{

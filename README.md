@@ -12,7 +12,7 @@
   <p>
     <img alt="Go" src="https://img.shields.io/badge/Go-1.24-00ADD8?logo=go&logoColor=white" />
     <img alt="License" src="https://img.shields.io/badge/license-MIT-green" />
-    <img alt="Questions" src="https://img.shields.io/badge/questions-1,285-blue" />
+    <img alt="Questions" src="https://img.shields.io/badge/questions-2,570-blue" />
     <img alt="Binary Size" src="https://img.shields.io/badge/size-2.5%20MB-purple" />
     <img alt="Platform" src="https://img.shields.io/badge/platform-linux%20%7C%20macOS%20%7C%20Windows-lightgrey" />
   </p>
@@ -49,6 +49,7 @@ make exam   # full 102-question timed exam
 | 💾 | **Session Resume** | Ctrl+C saves state — resume where you left off |
 | 🎚 | **Difficulty Filter** | Practice only easy/medium/hard questions |
 | ♻ | **Dedup Import** | SHA-256 fingerprinting prevents duplicate questions |
+| 🏷 | **v2.0 Blueprint** | 1,285 questions tagged for both v1.1 and v2.0 blueprints |
 
 ---
 
@@ -87,6 +88,7 @@ crucible exam -v v2.0
 | `crucible seed` | Import questions from JSON source files |
 | `crucible backfill-refids` | Assign human-readable IDs to questions |
 | `crucible backfill-difficulty` | Assign difficulty tags (easy/medium/hard) via heuristic scoring |
+| `crucible backfill-blueprint` | Duplicate v1.1 questions as v2.0 with mapped domains |
 | `crucible progress` | Progress dashboard with per-domain stats and streaks |
 | `crucible review` | Review previously missed questions |
 
@@ -138,7 +140,9 @@ crucible seed -s ./my-questions.json
 
 ## Question Bank
 
-**1,285 questions** across 7 CCNA domains:
+**2,570 questions** (1,285 per blueprint version) across 12 domain labels:
+
+### v1.1
 
 | Domain | Questions | Ref ID |
 |--------|----------|--------|
@@ -149,6 +153,16 @@ crucible seed -s ./my-questions.json
 | Security Fundamentals | 123 | `SEC-001` → `SEC-123` |
 | IP Services | 68 | `IPS-001` → `IPS-068` |
 | Automation and Programmability | 59 | `AUT-001` → `AUT-059` |
+
+### v2.0
+
+| Domain | Questions | Ref ID |
+|--------|----------|--------|
+| Network Infrastructure and Connectivity | 483 | `NIC-001` → `NIC-483` |
+| Switching and Network Access | 210 | `SNA-001` → `SNA-210` |
+| IP Routing | 342 | `IPR-001` → `IPR-342` |
+| Network Services and Security | 191 | `NSS-001` → `NSS-191` |
+| AI, Network Operations and Management | 59 | `AIM-001` → `AIM-059` |
 
 Questions are drawn from open-source CCNA datasets (Z-eq, Hugging Face) plus 24 original gap-fill questions. All deduplicated via SHA-256 fingerprinting.
 
@@ -163,7 +177,7 @@ Questions are drawn from open-source CCNA datasets (Z-eq, Hugging Face) plus 24 
 | Security Fundamentals | 15% | * |
 | Automation and Programmability | 10% | 10% |
 
-*The current `questions` table uses v1.1 domain labels. Questions tagged with the older labels are still selected via blueprint weighting. A v2.0-specific question tagging pass is planned.*
+*After running `crucible backfill-blueprint`, both blueprint versions have their own question pool. Sessions record which version was used via `quiz_sessions.blueprint_ver`.*
 
 ---
 
@@ -241,8 +255,8 @@ Requires Go 1.24+.
 | Review missed questions | ✅ Complete |
 | Difficulty filter | ✅ Complete |
 | Difficulty backfill (heuristic) | ✅ Complete |
+| v2.0 Blueprint question tagging | ✅ Complete |
 | Spaced repetition (U014) | 🔲 Planned |
-| v2.0 question tagging | 🔲 Planned |
 
 ---
 
