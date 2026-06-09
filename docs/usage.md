@@ -18,6 +18,10 @@
   - [`backfill-blueprint` — Create v2.0 Questions](#backfill-blueprint--create-v20-questions)
   - [`progress` — Progress Dashboard](#progress--progress-dashboard)
   - [`review` — Review Missed Questions](#review--review-missed-questions)
+  - [`badges` — Achievements](#badges--achievements)
+  - [`playlist` — Saved Question Sets](#playlist--saved-question-sets)
+  - [`export` — CSV Data Export](#export--csv-data-export)
+  - [`doctor` — System Health Check](#doctor--system-health-check)
 - [Makefile Quick Reference](#makefile-quick-reference)
 - [TUI Controls](#tui-controls)
 - [Scoring & Passing Thresholds](#scoring--passing-thresholds)
@@ -87,6 +91,7 @@ crucible quiz [flags]
 | `--version` | `-v` | `v1.1` | Blueprint version (`v1.1` or `v2.0`). |
 | `--difficulty` | | `""` | Filter by difficulty (`easy`, `medium`, `hard`). |
 | `--profile` | `-p` | `default` | Profile name for session tracking and resume. |
+| `--playlist` | | `""` | Load settings (domains, count, difficulty, version) from a saved playlist. |
 
 #### Examples
 
@@ -105,6 +110,9 @@ crucible quiz -n 8 -v v2.0
 
 # 10 hard-difficulty questions from IP Connectivity
 crucible quiz -n 10 -d "IP Connectivity" --difficulty hard
+
+# Load from a saved playlist
+crucible quiz --playlist subnet-practice
 ```
 
 #### Flow
@@ -133,6 +141,7 @@ crucible exam [flags]
 | `--version` | `-v` | `v1.1` | Blueprint version (`v1.1` or `v2.0`). |
 | `--time` | `-t` | `120` | Time limit in minutes. |
 | `--difficulty` | | `""` | Filter by difficulty (`easy`, `medium`, `hard`). |
+| `--playlist` | | `""` | Load settings (domains, count, difficulty, version) from a saved playlist. |
 
 #### Examples
 
@@ -148,6 +157,9 @@ crucible exam -d "IP Connectivity,Network Access" -n 30 -t 45
 
 # v2.0 blueprint
 crucible exam -v v2.0 -n 100 -t 120
+
+# Load from a saved playlist
+crucible exam --playlist subnet-practice
 ```
 
 #### Flow
@@ -343,7 +355,7 @@ crucible progress --profile custom
 
 ### `review` — Review Missed Questions
 
-Review questions you answered incorrectly in previous sessions. Shows deduplicated failures ordered by most recent first.
+Review questions you answered incorrectly in previous sessions, or due spaced-repetition cards. Shows deduplicated failures ordered by most recent first.
 
 ```bash
 crucible review [flags]
@@ -387,6 +399,122 @@ crucible review --srs
 # SRS with 50 cards from a specific domain
 crucible review --srs -n 50 -d "IP Routing"
 ```
+
+---
+
+### `badges` — Achievements
+
+View your earned achievements and progress toward locked badges. Eight milestones tracked automatically.
+
+```bash
+crucible badges [flags]
+```
+
+| Flag | Short | Default | Description |
+|------|-------|---------|-------------|
+| `--profile` | `-p` | `default` | Profile name. |
+
+#### Badges
+
+| Badge | Requirement |
+|-------|-------------|
+| 🎯 **First Session** | Complete your first quiz session |
+| 💯 **Centurion** | Answer 100 questions total |
+| 🔥 **Hot Streak** | Get 10 correct in a row |
+| 🎪 **Jack of All Trades** | Practice all 12 domains |
+| 🏃 **Marathon** | Complete 10 sessions |
+| ✨ **Perfectionist** | Score 100% on a session (min 10 questions) |
+| 📚 **Scholar** | Study for 5 hours total |
+| ⚔️ **Iron Will** | Complete a full 100-question exam |
+
+```bash
+crucible badges                     # default profile
+crucible badges -p myprofile        # specific profile
+```
+
+Progress is checked after every answer. Locked badges show a progress bar.
+
+---
+
+### `playlist` — Saved Question Sets
+
+Create, list, and manage reusable question playlists for quick access to your preferred study sessions.
+
+```bash
+crucible playlist create <name> [flags]
+crucible playlist ls
+crucible playlist show <name>
+crucible playlist rm <name>
+```
+
+| Flag | Short | Default | Description |
+|------|-------|---------|-------------|
+| `--domains` | `-d` | `""` | Comma-separated list of domains. |
+| `--count` | `-n` | `20` | Number of questions (1–200). |
+| `--difficulty` | | `""` | Difficulty filter (`easy`, `medium`, `hard`). |
+| `--version` | `-v` | `v1.1` | Blueprint version (`v1.1` or `v2.0`). |
+| `--profile` | `-p` | `default` | Profile name. |
+
+```bash
+# Create a subnetting practice playlist
+crucible playlist create subnet-practice -d "Subnetting" -n 10
+
+# List saved playlists
+crucible playlist ls
+
+# Show playlist details
+crucible playlist show subnet-practice
+
+# Delete a playlist
+crucible playlist rm subnet-practice
+
+# Use with quiz or exam
+crucible quiz --playlist subnet-practice
+crucible exam --playlist subnet-practice
+```
+
+Playlists override domains, count, difficulty, and blueprint version. Individual CLI flags override playlist values.
+
+---
+
+### `export` — CSV Data Export
+
+Export session history or per-domain stats as CSV to stdout. Pipe to a file to save.
+
+```bash
+crucible export sessions [flags]
+crucible export stats [flags]
+```
+
+| Flag | Short | Default | Description |
+|------|-------|---------|-------------|
+| `--profile` | `-p` | `default` | Profile name. |
+
+```bash
+# Export all session history
+crucible export sessions > sessions.csv
+
+# Export per-domain stats
+crucible export stats > stats.csv
+
+# Specific profile
+crucible export sessions -p myprofile > my-sessions.csv
+```
+
+Sessions CSV columns: `id, mode, profile, questions, correct, score, duration_secs, started_at, completed_at, status`.
+Stats CSV columns: `profile, domain, attempted, correct, accuracy_pct, current_streak, best_streak, last_practiced`.
+
+---
+
+### `doctor` — System Health Check
+
+Run diagnostic checks on your crucible installation: database connectivity, schema, question counts, session history, and feature availability.
+
+```bash
+crucible doctor
+```
+
+No flags. Outputs a formatted report showing pass/fail for each check.
 
 ---
 
@@ -459,7 +587,7 @@ Questions are distributed across domains according to the CCNA blueprint weights
 1. The engine reads the blueprint weight map for the selected version (`v1.1` or `v2.0`).
 2. If the user selects only a subset of domains, the weights are **re-normalised** proportionally.
 3. A **largest-remainder method** allocates exact integer question counts per domain.
-4. Within each domain, questions are fetched with `ORDER BY RANDOM() LIMIT N`.
+4. All eligible IDs are fetched in a single query, shuffled in Go using Fisher-Yates, then partitioned per domain.
 
 ### Why largest-remainder?
 
@@ -626,10 +754,12 @@ SQLite via `modernc.org/sqlite` (pure Go — no CGO, no system SQLite library).
 
 | Table | Purpose |
 |-------|---------|
-| `questions` | All quiz questions (1,285 rows) |
+| `questions` | All quiz questions (2,570 rows) |
 | `quiz_sessions` | Session records for practice and exam runs |
 | `session_answers` | Per-question answer records |
 | `profile_stats` | Per-domain accuracy and streaks |
+| `achievements` | Earned badge records with progress |
+| `saved_lists` | Reusable question playlists |
 
 ### Reset
 
