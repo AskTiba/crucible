@@ -613,38 +613,52 @@ func (e *Engine) fetchQuestionIDs(blueprintVer string, domains []string, limit i
 		remaining--
 	}
 
-	// Fetch questions per domain with separate queries
-	var allIDs []string
-	for _, dc := range counts {
-		if dc.count <= 0 {
-			continue
-		}
-		var query string
-		var args []interface{}
-		if difficulty != "" {
-			query = `SELECT id FROM questions
-				WHERE blueprint_ver = ? AND domain = ? AND status = 'published' AND difficulty = ?
-				ORDER BY RANDOM() LIMIT ?`
-			args = []interface{}{blueprintVer, dc.domain, difficulty, dc.count}
-		} else {
-			query = `SELECT id FROM questions
-				WHERE blueprint_ver = ? AND domain = ? AND status = 'published'
-				ORDER BY RANDOM() LIMIT ?`
-			args = []interface{}{blueprintVer, dc.domain, dc.count}
-		}
-		rows, err := e.db.Query(query, args...)
-		if err != nil {
+	// Fetch all eligible IDs in a single query, shuffle in Go
+	placeholders := make([]string, len(domains))
+	args := []interface{}{blueprintVer}
+	for i, d := range domains {
+		placeholders[i] = "?"
+		args = append(args, d)
+	}
+	query := fmt.Sprintf(
+		`SELECT id, domain FROM questions
+		 WHERE blueprint_ver = ? AND domain IN (%s) AND status = 'published'`,
+		strings.Join(placeholders, ","))
+	if difficulty != "" {
+		query += " AND difficulty = ?"
+		args = append(args, difficulty)
+	}
+
+	rows, err := e.db.Query(query, args...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	pool := make(map[string][]string)
+	for rows.Next() {
+		var id, domain string
+		if err := rows.Scan(&id, &domain); err != nil {
 			return nil, err
 		}
-		for rows.Next() {
-			var id string
-			if err := rows.Scan(&id); err != nil {
-				rows.Close()
-				return nil, err
-			}
-			allIDs = append(allIDs, id)
+		pool[domain] = append(pool[domain], id)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+
+	var allIDs []string
+	for _, dc := range counts {
+		ids := pool[dc.domain]
+		// Fisher-Yates shuffle in Go (cheaper than ORDER BY RANDOM() per domain)
+		rand.Shuffle(len(ids), func(i, j int) {
+			ids[i], ids[j] = ids[j], ids[i]
+		})
+		n := dc.count
+		if n > len(ids) {
+			n = len(ids)
 		}
-		rows.Close()
+		allIDs = append(allIDs, ids[:n]...)
 	}
 
 	return allIDs, nil
