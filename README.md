@@ -318,6 +318,7 @@ Requires Go 1.24+.
 | Achievements and badges (8 milestones) | ✅ Complete |
 | Playlists (saved question sets) | ✅ Complete |
 | CSV data export | ✅ Complete |
+| Question selection perf (N+1 → single query) | ✅ Complete |
 
 ---
 
