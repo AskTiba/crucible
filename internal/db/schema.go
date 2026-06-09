@@ -88,6 +88,19 @@ CREATE TABLE IF NOT EXISTS profile_stats (
 	PRIMARY KEY (profile_id, domain)
 );`
 
+	createSavedLists = `
+CREATE TABLE IF NOT EXISTS saved_lists (
+	id            TEXT PRIMARY KEY,
+	name          TEXT NOT NULL,
+	profile_id    TEXT NOT NULL DEFAULT 'default',
+	domains       TEXT NOT NULL DEFAULT '[]',
+	count         INTEGER NOT NULL DEFAULT 20,
+	difficulty    TEXT NOT NULL DEFAULT '',
+	blueprint_ver TEXT NOT NULL DEFAULT 'v1.1',
+	created_at    TEXT NOT NULL DEFAULT (datetime('now')),
+	UNIQUE (profile_id, name)
+);`
+
 	createAchievements = `
 CREATE TABLE IF NOT EXISTS achievements (
 	profile_id      TEXT NOT NULL,
@@ -152,6 +165,18 @@ type SessionAnswer struct {
 	IsCorrect       bool   `json:"isCorrect"`
 	TimeSpentSecs   int    `json:"timeSpentSeconds"`
 	AnsweredAt      string `json:"answeredAt"`
+}
+
+// SavedList represents a reusable question set saved by the user.
+type SavedList struct {
+	ID           string   `json:"id"`
+	Name         string   `json:"name"`
+	ProfileID    string   `json:"profileId"`
+	Domains      []string `json:"domains"`
+	Count        int      `json:"count"`
+	Difficulty   string   `json:"difficulty"`
+	BlueprintVer string   `json:"blueprintVersion"`
+	CreatedAt    string   `json:"createdAt"`
 }
 
 // ProfileStats holds per-domain statistics for a profile.
@@ -219,6 +244,7 @@ func runMigrations(db *sql.DB) error {
 		createSessionAnswerIndexes,
 		createProfileStats,
 		createAchievements,
+		createSavedLists,
 	}
 
 	for _, stmt := range statements {

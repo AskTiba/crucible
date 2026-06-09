@@ -21,6 +21,7 @@ var examCmd = &cobra.Command{
 120 minutes, 102 questions weighted by domain percentage,
 with a passing threshold of 825/1000 (82.5%).`,
 	RunE: func(cmd *cobra.Command, args []string) error {
+		playlistName, _ := cmd.Flags().GetString("playlist")
 		domainsStr, _ := cmd.Flags().GetString("domains")
 		count, _ := cmd.Flags().GetInt("count")
 		version, _ := cmd.Flags().GetString("version")
@@ -33,6 +34,22 @@ with a passing threshold of 825/1000 (82.5%).`,
 		defer db.Close()
 
 		engine := quiz.NewEngine(db.DB)
+
+		if playlistName != "" {
+			l, err := engine.GetPlaylist("default", playlistName)
+			if err != nil {
+				return err
+			}
+			if domainsStr == "" && len(l.Domains) > 0 {
+				domainsStr = strings.Join(l.Domains, ",")
+			}
+			if difficulty == "" && l.Difficulty != "" {
+				difficulty = l.Difficulty
+			}
+			if version == "v1.1" && l.BlueprintVer != "" {
+				version = l.BlueprintVer
+			}
+		}
 
 		var domains []string
 		if domainsStr != "" {
@@ -60,4 +77,5 @@ func init() {
 	examCmd.Flags().String("difficulty", "", "Filter by difficulty (easy, medium, hard)")
 	examCmd.Flags().StringP("version", "v", "v1.1", "Exam blueprint version (v1.1, v2.0)")
 	examCmd.Flags().IntP("time", "t", 120, "Time limit in minutes")
+	examCmd.Flags().String("playlist", "", "Load settings from a saved playlist")
 }

@@ -52,6 +52,7 @@ make exam   # full 102-question timed exam
 | 🏷 | **v2.0 Blueprint** | 1,285 questions tagged for both v1.1 and v2.0 blueprints |
 | 🧠 | **Spaced Repetition** | SM-2 algorithm schedules reviews based on performance |
 | 🏆 | **Achievements** | 8 badges across milestones, streaks, domain coverage |
+| 📋 | **Playlists** | Save and load reusable question sets by name |
 
 ---
 
@@ -93,6 +94,7 @@ crucible exam -v v2.0
 | `crucible backfill-blueprint` | Duplicate v1.1 questions as v2.0 with mapped domains |
 | `crucible badges` | View earned achievements and progress toward locked badges |
 | `crucible progress` | Progress dashboard with per-domain stats and streaks |
+| `crucible playlist` | Create, list, show, and delete reusable question playlists |
 | `crucible review` | Review previously missed questions |
 
 ### `quiz` — Practice Mode
@@ -147,6 +149,24 @@ Eight milestones unlocked automatically as you study:
 | ⚔️ **Iron Will** | Complete a full 100-question exam |
 
 Badges are checked after every answer — progress persists to the database. Locked badges show a progress bar.
+
+### `playlist` — Reusable Question Sets
+
+```bash
+crucible playlist create subnet-practice -d "Subnetting" -n 10 -v v1.1
+crucible playlist ls
+crucible playlist show subnet-practice
+crucible playlist rm subnet-practice
+```
+
+Then use with quiz or exam:
+
+```bash
+crucible quiz --playlist subnet-practice
+crucible exam --playlist subnet-practice
+```
+
+The playlist overrides domains, count, difficulty, and blueprint version. Individual flags still work to override specific values on the fly.
 
 ### `seed` — Import Questions
 
@@ -283,6 +303,7 @@ Requires Go 1.24+.
 | v2.0 Blueprint question tagging | ✅ Complete |
 | Spaced repetition (SM-2 scheduling) | ✅ Complete |
 | Achievements and badges (8 milestones) | ✅ Complete |
+| Playlists (saved question sets) | ✅ Complete |
 
 ---
 
