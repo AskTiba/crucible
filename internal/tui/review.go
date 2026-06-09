@@ -227,6 +227,8 @@ func (m *ReviewModel) evaluateAnswer() {
 		if err := m.engine.UpdateSRS(m.question.ID, m.correct); err != nil {
 		}
 	}
+	if _, err := m.engine.CheckAndLogAchievements(m.session.ProfileID); err != nil {
+	}
 }
 
 func (m *ReviewModel) advanceQuestion() {

@@ -231,6 +231,8 @@ func (m *ExamModel) evaluateAnswer() {
 	}
 	if err := m.engine.UpsertProfileStats(m.session.ProfileID, m.question.Domain, m.correct); err != nil {
 	}
+	if _, err := m.engine.CheckAndLogAchievements(m.session.ProfileID); err != nil {
+	}
 }
 
 func (m *ExamModel) advanceQuestion() {

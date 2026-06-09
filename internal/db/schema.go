@@ -87,6 +87,16 @@ CREATE TABLE IF NOT EXISTS profile_stats (
 	last_practiced  TEXT,
 	PRIMARY KEY (profile_id, domain)
 );`
+
+	createAchievements = `
+CREATE TABLE IF NOT EXISTS achievements (
+	profile_id      TEXT NOT NULL,
+	badge_id        TEXT NOT NULL,
+	unlocked_at     TEXT NOT NULL DEFAULT '',
+	progress_current INTEGER NOT NULL DEFAULT 0,
+	progress_max    INTEGER NOT NULL DEFAULT 0,
+	PRIMARY KEY (profile_id, badge_id)
+);`
 )
 
 // Question represents a single quiz question.
@@ -208,6 +218,7 @@ func runMigrations(db *sql.DB) error {
 		createSessionAnswers,
 		createSessionAnswerIndexes,
 		createProfileStats,
+		createAchievements,
 	}
 
 	for _, stmt := range statements {

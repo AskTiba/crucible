@@ -51,6 +51,7 @@ make exam   # full 102-question timed exam
 | ♻ | **Dedup Import** | SHA-256 fingerprinting prevents duplicate questions |
 | 🏷 | **v2.0 Blueprint** | 1,285 questions tagged for both v1.1 and v2.0 blueprints |
 | 🧠 | **Spaced Repetition** | SM-2 algorithm schedules reviews based on performance |
+| 🏆 | **Achievements** | 8 badges across milestones, streaks, domain coverage |
 
 ---
 
@@ -90,6 +91,7 @@ crucible exam -v v2.0
 | `crucible backfill-refids` | Assign human-readable IDs to questions |
 | `crucible backfill-difficulty` | Assign difficulty tags (easy/medium/hard) via heuristic scoring |
 | `crucible backfill-blueprint` | Duplicate v1.1 questions as v2.0 with mapped domains |
+| `crucible badges` | View earned achievements and progress toward locked badges |
 | `crucible progress` | Progress dashboard with per-domain stats and streaks |
 | `crucible review` | Review previously missed questions |
 
@@ -123,6 +125,28 @@ crucible exam                                    # full exam
 crucible exam -n 50 -t 60                        # shorter practice exam
 crucible exam -v v2.0                            # v2.0 blueprint
 ```
+
+### `badges` — Achievements
+
+```bash
+crucible badges                               # default profile
+crucible badges -p myprofile                  # specific profile
+```
+
+Eight milestones unlocked automatically as you study:
+
+| Badge | Requirement |
+|-------|-------------|
+| 🎯 **First Session** | Complete your first quiz session |
+| 💯 **Centurion** | Answer 100 questions total |
+| 🔥 **Hot Streak** | Get 10 correct in a row |
+| 🎪 **Jack of All Trades** | Practice all 12 domains |
+| 🏃 **Marathon** | Complete 10 sessions |
+| ✨ **Perfectionist** | Score 100% on a session (min 10 questions) |
+| 📚 **Scholar** | Study for 5 hours total |
+| ⚔️ **Iron Will** | Complete a full 100-question exam |
+
+Badges are checked after every answer — progress persists to the database. Locked badges show a progress bar.
 
 ### `seed` — Import Questions
 
@@ -258,6 +282,7 @@ Requires Go 1.24+.
 | Difficulty backfill (heuristic) | ✅ Complete |
 | v2.0 Blueprint question tagging | ✅ Complete |
 | Spaced repetition (SM-2 scheduling) | ✅ Complete |
+| Achievements and badges (8 milestones) | ✅ Complete |
 
 ---
 
