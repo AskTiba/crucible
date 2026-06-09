@@ -21,7 +21,7 @@
 
 ---
 
-Crucible is a **terminal-native exam simulator** for CCNA candidates who prefer the keyboard over the browser. It combines a lightweight TUI (Bubbletea), an SQLite-backed session tracker, and a question bank of **1,285 CCNA questions** distributed across **7 domains** using real exam blueprint weights.
+Crucible is a **terminal-native exam simulator** for CCNA candidates who prefer the keyboard over the browser. It combines a lightweight TUI (Bubbletea), an SQLite-backed session tracker, and a question bank of **2,570 CCNA questions** (1,285 per blueprint version) distributed across **12 domain labels** using real exam blueprint weights.
 
 ```bash
 # Quick start
@@ -94,6 +94,7 @@ crucible exam -v v2.0
 | `crucible backfill-difficulty` | Assign difficulty tags (easy/medium/hard) via heuristic scoring |
 | `crucible backfill-blueprint` | Duplicate v1.1 questions as v2.0 with mapped domains |
 | `crucible badges` | View earned achievements and progress toward locked badges |
+| `crucible doctor` | Run system health checks |
 | `crucible progress` | Progress dashboard with per-domain stats and streaks |
 | `crucible export` | Export session history (`sessions`) or per-domain stats (`stats`) as CSV |
 | `crucible playlist` | Create, list, show, and delete reusable question playlists |
@@ -103,31 +104,39 @@ crucible exam -v v2.0
 
 ```
 Flags:
-  -n, --count int        Number of questions (1-200) (default 20)
-  -d, --domains string   Comma-separated domains (omit for picker)
-  -v, --version string   Blueprint version (v1.1, v2.0) (default "v1.1")
+  -n, --count int          Number of questions (1-200) (default 20)
+  -d, --domains string     Comma-separated domains (omit for picker)
+  -v, --version string     Blueprint version (v1.1, v2.0) (default "v1.1")
+      --difficulty string  Filter by difficulty (easy, medium, hard)
+  -p, --profile string     Profile name (default "default")
+      --playlist string    Load settings from a saved playlist
 ```
 
 ```bash
 crucible quiz -n 10                              # picker screen
 crucible quiz -n 5 -d "Subnetting"               # subnetting only
 crucible quiz -n 20 -d "IP Connectivity,Network Access"
+crucible quiz --difficulty hard                  # hard questions only
+crucible quiz --playlist subnet-practice         # from a saved playlist
 ```
 
 ### `exam` — Exam Mode
 
 ```
 Flags:
-  -n, --count int        Number of questions (default 102)
-  -t, --time int         Time limit in minutes (default 120)
-  -d, --domains string   Comma-separated domains (default: all)
-  -v, --version string   Blueprint version (default "v1.1")
+  -n, --count int          Number of questions (default 102)
+  -t, --time int           Time limit in minutes (default 120)
+  -d, --domains string     Comma-separated domains (default: all)
+  -v, --version string     Blueprint version (default "v1.1")
+      --difficulty string  Filter by difficulty (easy, medium, hard)
+      --playlist string    Load settings from a saved playlist
 ```
 
 ```bash
 crucible exam                                    # full exam
 crucible exam -n 50 -t 60                        # shorter practice exam
 crucible exam -v v2.0                            # v2.0 blueprint
+crucible exam --playlist subnet-practice         # from a saved playlist
 ```
 
 ### `badges` — Achievements
@@ -180,6 +189,29 @@ crucible export sessions -p myprofile     # specific profile
 
 Sessions CSV includes: id, mode, questions, correct, score, duration, timestamps.
 Stats CSV includes: domain, attempted, correct, accuracy %, streaks.
+
+### `review` — Review Mode
+
+```
+Flags:
+  -n, --count int       Number of questions (1-200) (default 20)
+      --srs             Review due spaced-repetition cards instead of failed questions
+  -p, --profile string  Profile name (default "default")
+```
+
+```bash
+crucible review                                # review missed questions
+crucible review --srs                          # review due SRS cards
+crucible review -n 50                          # review 50 missed questions
+```
+
+### `doctor` — System Health Check
+
+```bash
+crucible doctor
+```
+
+Checks database connectivity, schema, question counts, session history, and feature availability.
 
 ### `seed` — Import Questions
 
