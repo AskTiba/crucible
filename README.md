@@ -53,6 +53,7 @@ make exam   # full 102-question timed exam
 | 🧠 | **Spaced Repetition** | SM-2 algorithm schedules reviews based on performance |
 | 🏆 | **Achievements** | 8 badges across milestones, streaks, domain coverage |
 | 📋 | **Playlists** | Save and load reusable question sets by name |
+| 📤 | **CSV Export** | Export session history and per-domain stats to CSV |
 
 ---
 
@@ -94,6 +95,7 @@ crucible exam -v v2.0
 | `crucible backfill-blueprint` | Duplicate v1.1 questions as v2.0 with mapped domains |
 | `crucible badges` | View earned achievements and progress toward locked badges |
 | `crucible progress` | Progress dashboard with per-domain stats and streaks |
+| `crucible export` | Export session history (`sessions`) or per-domain stats (`stats`) as CSV |
 | `crucible playlist` | Create, list, show, and delete reusable question playlists |
 | `crucible review` | Review previously missed questions |
 
@@ -167,6 +169,17 @@ crucible exam --playlist subnet-practice
 ```
 
 The playlist overrides domains, count, difficulty, and blueprint version. Individual flags still work to override specific values on the fly.
+
+### `export` — CSV Data Export
+
+```bash
+crucible export sessions > sessions.csv   # all session history
+crucible export stats > stats.csv         # per-domain accuracy
+crucible export sessions -p myprofile     # specific profile
+```
+
+Sessions CSV includes: id, mode, questions, correct, score, duration, timestamps.
+Stats CSV includes: domain, attempted, correct, accuracy %, streaks.
 
 ### `seed` — Import Questions
 
@@ -304,6 +317,7 @@ Requires Go 1.24+.
 | Spaced repetition (SM-2 scheduling) | ✅ Complete |
 | Achievements and badges (8 milestones) | ✅ Complete |
 | Playlists (saved question sets) | ✅ Complete |
+| CSV data export | ✅ Complete |
 
 ---
 
