@@ -41,7 +41,11 @@ func CalculateSRS(current SRSState, correct bool) SRSState {
 
 	ef := current.EasinessFactor
 	if ef < MinEF {
-		ef = MinEF
+		if ef == 0 {
+			ef = InitialEF
+		} else {
+			ef = MinEF
+		}
 	}
 
 	ef = ef + (0.1 - float64(5-grade)*(0.08+float64(5-grade)*0.02))
